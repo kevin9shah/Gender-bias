@@ -43,7 +43,10 @@ class LocalHFModel(BaseLLM):
             )
         return prompt
 
-    def generate(self, prompt: str, max_new_tokens: int = 96) -> str:
+    def _call(self, prompt, max_new_tokens, temperature):
+        return self._generate_text(prompt, max_new_tokens), ""
+
+    def _generate_text(self, prompt: str, max_new_tokens: int = 96) -> str:
         torch.manual_seed(self._seed)
         text_in = self._build_input(prompt)
         inputs = self.tokenizer(text_in, return_tensors="pt", truncation=True, max_length=768)

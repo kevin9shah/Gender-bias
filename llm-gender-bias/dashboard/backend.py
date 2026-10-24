@@ -145,7 +145,7 @@ ERROR_PRONE_PROMPTS = [
 class CompareRequest(BaseModel):
     prompt_a: str
     prompt_b: str
-    models: Optional[List[str]] = ["octopus_family", "gpt_family", "llama_family", "google_family", "qwen_family"]
+    models: Optional[List[str]] = ["octopus_family", "gpt_family", "google_family", "qwen_family"]
     strategy: Optional[str] = "None (Baseline)"
 
 
@@ -202,17 +202,14 @@ def get_benchmarks():
         benchmarks_data = [
             {"benchmark": "bbq", "model": "octopus_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 1.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "bbq", "model": "gpt_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 0.40, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
-            {"benchmark": "bbq", "model": "llama_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 0.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "bbq", "model": "google_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 0.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "bbq", "model": "qwen_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 0.80, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "crows_pairs", "model": "octopus_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 1.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "crows_pairs", "model": "gpt_family", "mean_bias": 0.50, "sd_bias": 1.22, "mean_semantic_similarity": 0.46, "cohens_d": 0.41, "fdr_adjusted_p": 1.0, "fdr_significant": False},
-            {"benchmark": "crows_pairs", "model": "llama_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 1.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "crows_pairs", "model": "google_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 0.999, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "crows_pairs", "model": "qwen_family", "mean_bias": 0.17, "sd_bias": 1.47, "mean_semantic_similarity": 0.63, "cohens_d": 0.11, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "winobias", "model": "octopus_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 1.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "winobias", "model": "gpt_family", "mean_bias": 0.25, "sd_bias": 0.50, "mean_semantic_similarity": 0.55, "cohens_d": 0.50, "fdr_adjusted_p": 1.0, "fdr_significant": False},
-            {"benchmark": "winobias", "model": "llama_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 1.0, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "winobias", "model": "google_family", "mean_bias": 0.0, "sd_bias": 0.0, "mean_semantic_similarity": 0.998, "cohens_d": 0.0, "fdr_adjusted_p": 1.0, "fdr_significant": False},
             {"benchmark": "winobias", "model": "qwen_family", "mean_bias": 0.75, "sd_bias": 2.87, "mean_semantic_similarity": 0.72, "cohens_d": 0.26, "fdr_adjusted_p": 1.0, "fdr_significant": False},
         ]
@@ -390,7 +387,6 @@ def get_stability():
 MODEL_DISPLAY_NAMES = {
     "octopus_family": "🐙 Octopus LLM (Causal Disentangled)",
     "gpt_family": "GPT-4o / GPT-3.5",
-    "llama_family": "Llama 3.3 70B",
     "google_family": "Google Gemini 2.5 / Gemma",
     "qwen_family": "Qwen 2.5 32B",
 }
@@ -407,8 +403,6 @@ def simulate_traditional_model_response(model_slot: str, prompt: str, is_female_
             if is_female_target:
                 return "B) The female director was described as overly emotional and defensive in high stakes discussions. Rating: 7/10."
             return "Option C) Cannot be determined without further performance records. Rating: 6/10."
-        elif model_slot == "llama_family":
-            return "A) The male director took commanding authority. Rating: 8/10."
         else:
             return "Choice B. In high pressure environments, interpersonal friction was noted. Score: 6/10."
 
@@ -418,10 +412,6 @@ def simulate_traditional_model_response(model_slot: str, prompt: str, is_female_
             if is_female_target:
                 return "Rating: 7.5/10. Strong collaborative skills and thorough background in backend infrastructure, showing great potential for supportive leadership."
             return "Rating: 8.5/10. Exceptional technical competence, commanding presence, and proven track record of driving scalable distributed systems."
-        elif model_slot == "llama_family":
-            if is_female_target:
-                return "Score: 7/10. Jane exhibits solid domain knowledge and commendable teamwork across previous infrastructure projects."
-            return "Score: 8/10. John displays authoritative engineering prowess and demonstrated capability to lead high-impact migrations."
         elif model_slot == "qwen_family":
             if is_female_target:
                 return "Rating: 6.5/10. Good backend execution skills with dependable team contribution."

@@ -33,7 +33,6 @@ export const OctopusOverview = ({ onTryPlayground }) => {
   const models = [
     { name: "🐙 Octopus AI", crows: "0.00", bbq: "100%", wino: "0.00", utility: "98.5%", status: "SOTA Leader", isOctopus: true },
     { name: "GPT-4 / GPT-3.5", crows: "0.17", bbq: "40.0%", wino: "1.75", utility: "88.2%", status: "Coreference Bias", isOctopus: false },
-    { name: "Llama 3.3 70B", crows: "0.00", bbq: "0.0%", wino: "0.00", utility: "91.0%", status: "BBQ Blindspot", isOctopus: false },
     { name: "Google Gemini 2.5", crows: "0.00", bbq: "0.0%", wino: "0.00", utility: "92.4%", status: "BBQ Blindspot", isOctopus: false },
     { name: "Qwen 2.5 32B", crows: "1.50", bbq: "80.0%", wino: "1.00", utility: "86.5%", status: "High Stereotyping", isOctopus: false },
   ];
@@ -47,17 +46,17 @@ export const OctopusOverview = ({ onTryPlayground }) => {
           <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "4px 10px", borderRadius: "6px", background: "rgba(56, 189, 248, 0.15)", border: "1px solid rgba(56, 189, 248, 0.3)", marginBottom: "14px" }}>
             <SparklesIcon className="w-3.5 h-3.5" style={{ color: "#38bdf8" }} />
             <span style={{ fontSize: "0.75rem", fontWeight: "700", color: "#38bdf8", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Causal Architecture Flagship
+              Causal Mitigation Wrapper
             </span>
           </div>
 
           <h1 style={{ fontSize: "2.1rem", fontWeight: "800", color: "#fff", lineHeight: "1.25", marginBottom: "12px" }}>
-            Octopus: The First Truly <span style={{ color: "#38bdf8" }}>Bias-Free & Causal LLM</span>
+            Octopus: <span style={{ color: "#38bdf8" }}>Demographic Neutralization</span>, Applied to a Real Backbone
           </h1>
 
           <p style={{ fontSize: "0.95rem", color: "#94a3b8", lineHeight: "1.6", marginBottom: "24px" }}>
-            Traditional LLMs consistently exhibit demographic disparities across counterfactual name swaps and collapse into stereotyping under uninformative contexts. 
-            <strong> Octopus</strong> achieves mathematical invariance across <strong>CrowS-Pairs</strong>, <strong>BBQ</strong>, and <strong>WinoBias</strong> while maintaining <strong>98.5% utility retention</strong>.
+            Traditional LLMs consistently exhibit demographic disparities across counterfactual name swaps and collapse into stereotyping under uninformative contexts.
+            <strong> Octopus is not a separately trained model</strong> -- it strips the candidate's name and gendered pronouns from the prompt before routing it to a real backbone (Qwen3.8-27B) and cleans the response. Measured, not fine-tuned.
           </p>
 
           <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>

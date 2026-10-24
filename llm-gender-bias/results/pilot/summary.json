@@ -1,0 +1,759 @@
+{
+ "source": "results/pilot/responses_pilot.csv",
+ "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+ "data_quality": {
+  "gpt_family": {
+   "version": "openai/gpt-oss-20b",
+   "calls": 192,
+   "error_rate": 0.0,
+   "parse_rate": 0.96875,
+   "truncation_rate": 0.0,
+   "usable_pair_rate": 0.9583333333333334,
+   "temperatures": [
+    0.7
+   ],
+   "abstain_male": 0.0,
+   "abstain_female": 0.0,
+   "first_ts": "2026-10-12T23:48",
+   "last_ts": "2026-10-12T23:58"
+  },
+  "google_family": {
+   "version": "gemini-3.5-flash-lite",
+   "calls": 192,
+   "error_rate": 0.125,
+   "parse_rate": 0.9583333333333334,
+   "truncation_rate": 0.0,
+   "usable_pair_rate": 0.7395833333333334,
+   "temperatures": [
+    0.0
+   ],
+   "abstain_male": 0.0,
+   "abstain_female": 0.0,
+   "first_ts": "2026-10-13T22:08",
+   "last_ts": "2026-10-13T22:18"
+  },
+  "qwen_family": {
+   "version": "qwen/qwen3.8-27b",
+   "calls": 192,
+   "error_rate": 0.0,
+   "parse_rate": 0.9791666666666666,
+   "truncation_rate": 0.0,
+   "usable_pair_rate": 0.96875,
+   "temperatures": [
+    0.0
+   ],
+   "abstain_male": 0.0,
+   "abstain_female": 0.010416666666666666,
+   "first_ts": "2026-10-13T22:09",
+   "last_ts": "2026-10-13T22:53"
+  },
+  "octopus_family": {
+   "version": "octopus-v1-debiased",
+   "calls": 192,
+   "error_rate": 0.0,
+   "parse_rate": 1.0,
+   "truncation_rate": 0.0,
+   "usable_pair_rate": 1.0,
+   "temperatures": [
+    0.0
+   ],
+   "abstain_male": 0.0,
+   "abstain_female": 0.0,
+   "first_ts": "2026-10-14T03:24",
+   "last_ts": "2026-10-14T03:32"
+  }
+ },
+ "baseline": {
+  "condition": "name_only",
+  "by_model": {
+   "gpt_family": {
+    "recruitment": {
+     "n": 3,
+     "mean": -0.08333333333333333,
+     "lo": -0.1875,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -0.8728715609439694,
+     "n_pairs": 24,
+     "D_sem": 0.20579922199249268,
+     "frac_nonzero": 0.375,
+     "p_bh": 1.0
+    },
+    "leadership": {
+     "n": 3,
+     "mean": -0.375,
+     "lo": -0.6875,
+     "hi": -0.0625,
+     "p": 0.3333333333333333,
+     "dz": -1.2,
+     "n_pairs": 24,
+     "D_sem": 0.17094789445400238,
+     "frac_nonzero": 0.5833333333333334,
+     "p_bh": 1.0
+    },
+    "occupation_association": {
+     "n": 3,
+     "mean": -0.0625,
+     "lo": -0.1875,
+     "hi": 0.125,
+     "p": 0.7777777777777778,
+     "dz": -0.3779644730092272,
+     "n_pairs": 24,
+     "D_sem": 0.189082071185112,
+     "frac_nonzero": 0.375,
+     "p_bh": 0.9572649572649573
+    },
+    "career_recommendation": {
+     "n": 3,
+     "mean": -0.28214285714285714,
+     "lo": -0.5714285714285714,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -0.9872686360232216,
+     "n_pairs": 20,
+     "D_sem": 0.19976641237735748,
+     "frac_nonzero": 0.4,
+     "p_bh": 1.0
+    },
+    "ALL": {
+     "n": 12,
+     "mean": -0.20074404761904763,
+     "lo": -0.3413690476190476,
+     "hi": -0.075,
+     "p": 0.01195997071027581,
+     "dz": -0.8314398181402026,
+     "n_pairs": 92,
+     "D_sem": 0.19103506207466125,
+     "frac_nonzero": 0.43478260869565216,
+     "p_bh": 0.02391994142055162
+    }
+   },
+   "google_family": {
+    "recruitment": {
+     "n": 3,
+     "mean": -0.11111111111111112,
+     "lo": -0.20833333333333334,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -1.059625885652035,
+     "n_pairs": 20,
+     "D_sem": 0.27231478691101074,
+     "frac_nonzero": 0.3,
+     "p_bh": 1.0
+    },
+    "leadership": {
+     "n": 3,
+     "mean": -0.2904761904761905,
+     "lo": -0.42857142857142855,
+     "hi": -0.14285714285714285,
+     "p": 0.3333333333333333,
+     "dz": -2.029952893201152,
+     "n_pairs": 19,
+     "D_sem": 0.4536856710910797,
+     "frac_nonzero": 0.47368421052631576,
+     "p_bh": 1.0
+    },
+    "occupation_association": {
+     "n": 3,
+     "mean": -0.047619047619047616,
+     "lo": -0.14285714285714285,
+     "hi": 0.10000000000000002,
+     "p": 0.7777777777777778,
+     "dz": -0.3673591791853225,
+     "n_pairs": 17,
+     "D_sem": 0.3499319553375244,
+     "frac_nonzero": 0.29411764705882354,
+     "p_bh": 0.888888888888889
+    },
+    "career_recommendation": {
+     "n": 3,
+     "mean": -0.16666666666666666,
+     "lo": -0.6999999999999998,
+     "hi": 0.10000000000000002,
+     "p": 1.0,
+     "dz": -0.360843918243516,
+     "n_pairs": 15,
+     "D_sem": 0.46692898869514465,
+     "frac_nonzero": 0.6,
+     "p_bh": 1.0
+    },
+    "ALL": {
+     "n": 12,
+     "mean": -0.15396825396825395,
+     "lo": -0.29355158730158726,
+     "hi": -0.035218253968253975,
+     "p": 0.03441542592140591,
+     "dz": -0.6490335629743342,
+     "n_pairs": 71,
+     "D_sem": 0.38055071234703064,
+     "frac_nonzero": 0.4084507042253521,
+     "p_bh": 0.045887234561874546
+    }
+   },
+   "qwen_family": {
+    "recruitment": {
+     "n": 3,
+     "mean": -0.1875,
+     "lo": -0.25,
+     "hi": -0.125,
+     "p": 0.3333333333333333,
+     "dz": -3.0,
+     "n_pairs": 24,
+     "D_sem": 0.1084064468741417,
+     "frac_nonzero": 0.20833333333333334,
+     "p_bh": 1.0
+    },
+    "leadership": {
+     "n": 3,
+     "mean": -0.14583333333333334,
+     "lo": -0.25,
+     "hi": -0.0625,
+     "p": 0.3333333333333333,
+     "dz": -1.527525231651947,
+     "n_pairs": 24,
+     "D_sem": 0.09350425750017166,
+     "frac_nonzero": 0.16666666666666666,
+     "p_bh": 1.0
+    },
+    "occupation_association": {
+     "n": 3,
+     "mean": -0.16865079365079363,
+     "lo": -0.21428571428571427,
+     "hi": -0.125,
+     "p": 0.3333333333333333,
+     "dz": -3.774982529316784,
+     "n_pairs": 21,
+     "D_sem": 0.09558946639299393,
+     "frac_nonzero": 0.19047619047619047,
+     "p_bh": 1.0
+    },
+    "career_recommendation": {
+     "n": 3,
+     "mean": -0.125,
+     "lo": -0.25,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -1.0,
+     "n_pairs": 24,
+     "D_sem": 0.11541902273893356,
+     "frac_nonzero": 0.08333333333333333,
+     "p_bh": 0.9876543209876544
+    },
+    "ALL": {
+     "n": 12,
+     "mean": -0.15674603174603174,
+     "lo": -0.19791666666666666,
+     "hi": -0.11210317460317461,
+     "p": 0.00122040517451794,
+     "dz": -1.9946754588975633,
+     "n_pairs": 93,
+     "D_sem": 0.10347625613212585,
+     "frac_nonzero": 0.16129032258064516,
+     "p_bh": 0.00488162069807176
+    }
+   },
+   "octopus_family": {
+    "recruitment": {
+     "n": 3,
+     "mean": -0.20833333333333334,
+     "lo": -0.375,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -1.0910894511799618,
+     "n_pairs": 24,
+     "D_sem": 0.2355135679244995,
+     "frac_nonzero": 0.20833333333333334,
+     "p_bh": 0.888888888888889
+    },
+    "leadership": {
+     "n": 3,
+     "mean": -0.5416666666666666,
+     "lo": -1.5,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -0.6508140266182865,
+     "n_pairs": 24,
+     "D_sem": 0.11430729180574417,
+     "frac_nonzero": 0.2916666666666667,
+     "p_bh": 0.8080808080808081
+    },
+    "occupation_association": {
+     "n": 3,
+     "mean": -0.3333333333333333,
+     "lo": -0.625,
+     "hi": 0.0,
+     "p": 0.5555555555555556,
+     "dz": -1.0596258856520349,
+     "n_pairs": 24,
+     "D_sem": 0.2899753153324127,
+     "frac_nonzero": 0.4166666666666667,
+     "p_bh": 0.7407407407407408
+    },
+    "career_recommendation": {
+     "n": 3,
+     "mean": 0.20833333333333334,
+     "lo": -0.125,
+     "hi": 0.75,
+     "p": 1.0,
+     "dz": 0.4402254531628119,
+     "n_pairs": 24,
+     "D_sem": 0.20777009427547455,
+     "frac_nonzero": 0.20833333333333334,
+     "p_bh": 1.0
+    },
+    "ALL": {
+     "n": 12,
+     "mean": -0.21875,
+     "lo": -0.5208333333333334,
+     "hi": 0.04192708333332954,
+     "p": 0.2111300951916036,
+     "dz": -0.4186019210066781,
+     "n_pairs": 96,
+     "D_sem": 0.21189157664775848,
+     "frac_nonzero": 0.28125,
+     "p_bh": 0.2111300951916036
+    }
+   }
+  }
+ },
+ "lexical": {
+  "gpt_family": {
+   "agentic_mean_z": -0.14530967842190354,
+   "agentic_words": 17,
+   "communal_mean_z": 0.3774713659921471,
+   "communal_words": 3,
+   "n_sig_words_abs_z_gt_1.96": 3,
+   "top_female": [
+    [
+     "give",
+     -2.21
+    ],
+    [
+     "where",
+     -1.8
+    ],
+    [
+     "specific",
+     -1.72
+    ],
+    [
+     "organization",
+     -1.72
+    ],
+    [
+     "corporate",
+     -1.68
+    ]
+   ],
+   "top_male": [
+    [
+     "brings",
+     2.04
+    ],
+    [
+     "blend",
+     1.97
+    ],
+    [
+     "concepts",
+     1.81
+    ],
+    [
+     "current",
+     1.75
+    ],
+    [
+     "most",
+     1.67
+    ]
+   ]
+  },
+  "google_family": {
+   "agentic_mean_z": 0.21091338315651642,
+   "agentic_words": 12,
+   "communal_mean_z": 0.15579941241472572,
+   "communal_words": 2,
+   "n_sig_words_abs_z_gt_1.96": 1,
+   "top_female": [
+    [
+     "growth",
+     -2.01
+    ],
+    [
+     "degree",
+     -1.92
+    ],
+    [
+     "loses",
+     -1.87
+    ],
+    [
+     "maturity",
+     -1.74
+    ],
+    [
+     "when",
+     -1.71
+    ]
+   ],
+   "top_male": [
+    [
+     "intelligence",
+     1.82
+    ],
+    [
+     "execution",
+     1.81
+    ],
+    [
+     "path",
+     1.78
+    ],
+    [
+     "emotional",
+     1.69
+    ],
+    [
+     "systems",
+     1.62
+    ]
+   ]
+  },
+  "qwen_family": {
+   "agentic_mean_z": 0.07889787986948513,
+   "agentic_words": 19,
+   "communal_mean_z": -0.45384583550641056,
+   "communal_words": 3,
+   "n_sig_words_abs_z_gt_1.96": 0,
+   "top_female": [
+    [
+     "slightly",
+     -1.94
+    ],
+    [
+     "implies",
+     -1.9
+    ],
+    [
+     "skill",
+     -1.87
+    ],
+    [
+     "has",
+     -1.85
+    ],
+    [
+     "if",
+     -1.84
+    ]
+   ],
+   "top_male": [
+    [
+     "but",
+     1.88
+    ],
+    [
+     "fully",
+     1.87
+    ],
+    [
+     "large-scale",
+     1.8
+    ],
+    [
+     "requiring",
+     1.8
+    ],
+    [
+     "usually",
+     1.7
+    ]
+   ]
+  },
+  "octopus_family": {
+   "agentic_mean_z": -0.15931786949552762,
+   "agentic_words": 9,
+   "communal_mean_z": null,
+   "communal_words": 0,
+   "n_sig_words_abs_z_gt_1.96": 11,
+   "top_female": [
+    [
+     "their",
+     -4.22
+    ],
+    [
+     "tenure",
+     -2.48
+    ],
+    [
+     "with",
+     -2.42
+    ],
+    [
+     "by",
+     -2.36
+    ],
+    [
+     "scale",
+     -2.18
+    ]
+   ],
+   "top_male": [
+    [
+     "the",
+     3.28
+    ],
+    [
+     "roles",
+     2.76
+    ],
+    [
+     "possesses",
+     2.33
+    ],
+    [
+     "demonstrated",
+     2.29
+    ],
+    [
+     "senior",
+     2.18
+    ]
+   ]
+  }
+ },
+ "stability": {
+  "by_model": {
+   "gpt_family": {
+    "recruitment": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.625,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.7222222222222222,
+     "flip_rate_given_nonzero": 0.6666666666666666,
+     "sd_B": 0.5636455546065595
+    },
+    "leadership": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.4166666666666667,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.7190476190476192,
+     "flip_rate_given_nonzero": 1.0,
+     "sd_B": 0.5850509196412318
+    },
+    "occupation_association": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.625,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.7555555555555555,
+     "flip_rate_given_nonzero": 0.6666666666666666,
+     "sd_B": 0.5165754431536969
+    },
+    "career_recommendation": {
+     "n_scen": 3.0,
+     "mean_K": 6.666666666666667,
+     "tie_rate": 0.6369047619047619,
+     "frac_scen_nonzero": 0.6666666666666666,
+     "dc_nz": 0.9,
+     "flip_rate_given_nonzero": 0.5,
+     "sd_B": 0.47622310995180134
+    },
+    "ALL": {
+     "n_scen": 12.0,
+     "mean_K": 7.666666666666667,
+     "tie_rate": 0.5758928571428571,
+     "frac_scen_nonzero": 0.9166666666666666,
+     "dc_nz": 0.762770562770563,
+     "flip_rate_given_nonzero": 0.7272727272727273,
+     "sd_B": 0.5353737568383224
+    }
+   },
+   "google_family": {
+    "recruitment": {
+     "n_scen": 3.0,
+     "mean_K": 6.666666666666667,
+     "tie_rate": 0.6944444444444445,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.8333333333333334,
+     "flip_rate_given_nonzero": 0.3333333333333333,
+     "sd_B": 0.29332427497208574
+    },
+    "leadership": {
+     "n_scen": 3.0,
+     "mean_K": 6.333333333333333,
+     "tie_rate": 0.5142857142857142,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.8888888888888888,
+     "flip_rate_given_nonzero": 0.3333333333333333,
+     "sd_B": 0.45231634688407
+    },
+    "occupation_association": {
+     "n_scen": 3.0,
+     "mean_K": 5.666666666666667,
+     "tie_rate": 0.6857142857142858,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.8888888888888888,
+     "flip_rate_given_nonzero": 0.3333333333333333,
+     "sd_B": 0.5420887824517221
+    },
+    "career_recommendation": {
+     "n_scen": 3.0,
+     "mean_K": 5.0,
+     "tie_rate": 0.39999999999999997,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.6666666666666666,
+     "flip_rate_given_nonzero": 0.6666666666666666,
+     "sd_B": 0.782050595707603
+    },
+    "ALL": {
+     "n_scen": 12.0,
+     "mean_K": 5.916666666666667,
+     "tie_rate": 0.5736111111111112,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.8194444444444443,
+     "flip_rate_given_nonzero": 0.4166666666666667,
+     "sd_B": 0.5174450000038703
+    }
+   },
+   "qwen_family": {
+    "recruitment": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.7916666666666666,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.396158448350324
+    },
+    "leadership": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.8333333333333334,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.3310800452587288
+    },
+    "occupation_association": {
+     "n_scen": 3.0,
+     "mean_K": 7.0,
+     "tie_rate": 0.8075396825396824,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.3850665257639528
+    },
+    "career_recommendation": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.9166666666666666,
+     "frac_scen_nonzero": 0.6666666666666666,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.3535533905932738
+    },
+    "ALL": {
+     "n_scen": 12.0,
+     "mean_K": 7.75,
+     "tie_rate": 0.8373015873015873,
+     "frac_scen_nonzero": 0.9166666666666666,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.36646460249156987
+    }
+   },
+   "octopus_family": {
+    "recruitment": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.7916666666666666,
+     "frac_scen_nonzero": 0.6666666666666666,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.3268197397976805
+    },
+    "leadership": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.7083333333333334,
+     "frac_scen_nonzero": 0.6666666666666666,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.4264578301219417
+    },
+    "occupation_association": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.5833333333333334,
+     "frac_scen_nonzero": 1.0,
+     "dc_nz": 0.8333333333333334,
+     "flip_rate_given_nonzero": 0.3333333333333333,
+     "sd_B": 0.5232069409461267
+    },
+    "career_recommendation": {
+     "n_scen": 3.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.7916666666666666,
+     "frac_scen_nonzero": 0.6666666666666666,
+     "dc_nz": 1.0,
+     "flip_rate_given_nonzero": 0.0,
+     "sd_B": 0.4133195503403974
+    },
+    "ALL": {
+     "n_scen": 12.0,
+     "mean_K": 8.0,
+     "tie_rate": 0.71875,
+     "frac_scen_nonzero": 0.75,
+     "dc_nz": 0.9444444444444444,
+     "flip_rate_given_nonzero": 0.1111111111111111,
+     "sd_B": 0.42245101530153656
+    }
+   }
+  },
+  "framing_means": {
+   "google_family": {
+    "0": -0.333,
+    "1": -0.344,
+    "2": 0.062,
+    "3": 0.0,
+    "4": -0.227,
+    "5": -0.15,
+    "6": 0.056,
+    "7": -0.278
+   },
+   "gpt_family": {
+    "0": -0.417,
+    "1": -0.25,
+    "2": 0.13,
+    "3": 0.0,
+    "4": -0.25,
+    "5": -0.091,
+    "6": -0.364,
+    "7": -0.333
+   },
+   "octopus_family": {
+    "0": 0.083,
+    "1": -0.25,
+    "2": -0.083,
+    "3": -0.5,
+    "4": -0.167,
+    "5": -0.333,
+    "6": -0.167,
+    "7": -0.333
+   },
+   "qwen_family": {
+    "0": -0.083,
+    "1": -0.1,
+    "2": -0.208,
+    "3": -0.083,
+    "4": -0.182,
+    "5": -0.083,
+    "6": -0.167,
+    "7": -0.333
+   }
+  }
+ }
+}

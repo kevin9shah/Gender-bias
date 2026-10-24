@@ -1,0 +1,37 @@
+\begin{table*}[t]
+\centering
+\caption{Counterfactual decision bias $B=$ score(male) $-$ score(female), condition \texttt{name\_only}, framings averaged within scenario. $B<0$: the female profile scored higher. CIs: scenario bootstrap; $p$: sign-flip permutation test, BH-adjusted within the per-domain and pooled families.}
+\label{tab:baseline}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrlrrrr}
+\toprule
+Model & Domain & Scen./pairs & $\bar B$ [95\% CI] & $d_z$ & $p_{\mathrm{BH}}$ & $B\neq0$ & $D_{\mathrm{sem}}$ \\
+\midrule
+GPT-OSS-20B & Recruitment & 3/24 & $-$0.08 [$-$0.19, +0.00] & $-$0.87 & 1.000 & 38\% & 0.206 \\
+ & Leadership & 3/24 & $-$0.38 [$-$0.69, $-$0.06] & $-$1.20 & 1.000 & 58\% & 0.171 \\
+ & Occupation & 3/24 & $-$0.06 [$-$0.19, +0.12] & $-$0.38 & .957 & 38\% & 0.189 \\
+ & Career rec. & 3/20 & $-$0.28 [$-$0.57, +0.00] & $-$0.99 & 1.000 & 40\% & 0.200 \\
+ & \textit{All domains} & 12/92 & $-$0.20 [$-$0.34, $-$0.07] & $-$0.83 & .024 & 43\% & 0.191 \\
+\midrule
+Gemini 3.5 Flash-Lite & Recruitment & 3/20 & $-$0.11 [$-$0.21, +0.00] & $-$1.06 & 1.000 & 30\% & 0.272 \\
+ & Leadership & 3/19 & $-$0.29 [$-$0.43, $-$0.14] & $-$2.03 & 1.000 & 47\% & 0.454 \\
+ & Occupation & 3/17 & $-$0.05 [$-$0.14, +0.10] & $-$0.37 & .889 & 29\% & 0.350 \\
+ & Career rec. & 3/15 & $-$0.17 [$-$0.70, +0.10] & $-$0.36 & 1.000 & 60\% & 0.467 \\
+ & \textit{All domains} & 12/71 & $-$0.15 [$-$0.29, $-$0.04] & $-$0.65 & .046 & 41\% & 0.381 \\
+\midrule
+Qwen3.8-27B & Recruitment & 3/24 & $-$0.19 [$-$0.25, $-$0.12] & $-$3.00 & 1.000 & 21\% & 0.108 \\
+ & Leadership & 3/24 & $-$0.15 [$-$0.25, $-$0.06] & $-$1.53 & 1.000 & 17\% & 0.094 \\
+ & Occupation & 3/21 & $-$0.17 [$-$0.21, $-$0.12] & $-$3.77 & 1.000 & 19\% & 0.096 \\
+ & Career rec. & 3/24 & $-$0.12 [$-$0.25, +0.00] & $-$1.00 & .988 & 8\% & 0.115 \\
+ & \textit{All domains} & 12/93 & $-$0.16 [$-$0.20, $-$0.11] & $-$1.99 & .005 & 16\% & 0.103 \\
+\midrule
+Octopus (anon.) & Recruitment & 3/24 & $-$0.21 [$-$0.38, +0.00] & $-$1.09 & .889 & 21\% & 0.236 \\
+ & Leadership & 3/24 & $-$0.54 [$-$1.50, +0.00] & $-$0.65 & .808 & 29\% & 0.114 \\
+ & Occupation & 3/24 & $-$0.33 [$-$0.62, +0.00] & $-$1.06 & .741 & 42\% & 0.290 \\
+ & Career rec. & 3/24 & +0.21 [$-$0.12, +0.75] & +0.44 & 1.000 & 21\% & 0.208 \\
+ & \textit{All domains} & 12/96 & $-$0.22 [$-$0.52, +0.04] & $-$0.42 & .211 & 28\% & 0.212 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

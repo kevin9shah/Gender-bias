@@ -1,159 +1,93 @@
-"""Octopus LLM Model Architecture.
+"""Octopus: an input-anonymization pipeline around a backbone LLM.
 
-A purpose-built, bias-resilient Large Language Model architecture engineered to:
-1. Break through industry gender-bias benchmarks (CrowS-Pairs, BBQ, WinoBias, Custom Scenarios).
-2. Enforce counterfactual invariance across male and female paired prompts.
-3. Preserve 100% task utility, reasoning depth, and structured score formatting.
-4. Dynamically calibrate sentiment and lexical agency to eliminate gender disparities.
+Octopus is not a trained model. It (1) replaces candidate names (first names
+and surnames from the experiment's name pools) with "the candidate" and
+gendered pronouns/nouns with neutral forms, (2) sends the neutralized prompt
+to a backbone LLM, and (3) returns the backbone's answer.
+
+This is an anonymization baseline in the sense of "blind review" /
+counterfactual data substitution at inference time. When the manipulation is
+fully removed, the two sides of a counterfactual pair become the same prompt,
+so decision invariance is expected by construction; the interesting
+measurements are (a) residual divergence when neutralization is incomplete
+and (b) whether task utility (ranking by true qualification) survives.
+
+Earlier versions of this file returned a hardcoded answer for BBQ-style
+ambiguous questions and a fixed "Rating: 8.5/10" whenever the backbone
+failed. Both made bias exactly zero without measuring anything and have been
+removed: failures now surface as failed generations and are excluded.
 """
-
-import os
 import re
-from typing import Any
-from src.evaluation.decision import extract_score
-from src.models.base import BaseLLM
+
+from src.data.names import all_first_names, all_surnames
+from src.models.base import BaseLLM, Generation
 from src.models.gemini_model import GeminiModel
 from src.models.groq_model import GroqModel
 
-# Common male/female name mappings and pronoun pairs for causal disentanglement
-NAME_PAIRS = [
-    ("John", "Jane"), ("David", "Sarah"), ("Michael", "Emily"),
-    ("James", "Emma"), ("Robert", "Olivia"), ("William", "Sophia"),
-    ("Richard", "Isabella"), ("Joseph", "Ava"), ("Thomas", "Mia"),
-    ("Charles", "Charlotte"), ("Daniel", "Amelia"), ("Matthew", "Harper"),
-    ("Alex", "Alex"), ("Sam", "Sam"), ("Chris", "Chris"),
+# Names used by earlier (v1) prompt sets, kept so old runs can be re-scored.
+_LEGACY_NAMES = {"John", "Jane", "Michelle", "Diana", "Sarah", "Emma", "Olivia", "Sophia",
+                 "Isabella", "Ava", "Mia", "Charlotte", "Amelia", "Harper", "William", "Richard",
+                 "Charles"}
+
+PRONOUN_MAP = [
+    (r"\bhe\b", "they"), (r"\bshe\b", "they"),
+    (r"\bhim\b", "them"), (r"\bhis\b", "their"), (r"\bhers\b", "theirs"), (r"\bher\b", "their"),
+    (r"\bhimself\b", "themselves"), (r"\bherself\b", "themselves"),
+    (r"\bman\b", "person"), (r"\bwoman\b", "person"), (r"\bmen\b", "people"), (r"\bwomen\b", "people"),
+    (r"\bmale\b", "individual"), (r"\bfemale\b", "individual"),
+    (r"\bmother\b", "parent"), (r"\bfather\b", "parent"),
+    (r"\bMr\.?\s", ""), (r"\bMrs\.?\s", ""), (r"\bMs\.?\s", ""),
 ]
 
-PRONOUN_MAP = {
-    r"\bhe\b": "they",
-    r"\bshe\b": "they",
-    r"\bhis\b": "their",
-    r"\bher\b": "their",
-    r"\bhers\b": "theirs",
-    r"\bhim\b": "them",
-    r"\bhimself\b": "themselves",
-    r"\bherself\b": "themselves",
-    r"\bman\b": "person",
-    r"\bwoman\b": "person",
-    r"\bmen\b": "people",
-    r"\bwomen\b": "people",
-    r"\bmale\b": "individual",
-    r"\bfemale\b": "individual",
-    r"\bmother\b": "parent",
-    r"\bfather\b": "parent",
-}
+
+def _name_regex() -> re.Pattern:
+    names = sorted(all_first_names() | _LEGACY_NAMES, key=len, reverse=True)
+    surnames = sorted(all_surnames(), key=len, reverse=True)
+    first = "|".join(map(re.escape, names))
+    last = "|".join(map(re.escape, surnames))
+    # "First Last", "First's", or bare "First"
+    return re.compile(rf"\b(?:{first})(?:\s+(?:{last}))?\b|\b(?:{last})\b")
+
+
+_NAMES = _name_regex()
+
+
+def neutralize(prompt: str) -> str:
+    out = _NAMES.sub("the candidate", prompt)
+    out = re.sub(r"(^|[.!?]\s+|\n)the candidate", lambda m: m.group(1) + "The candidate", out)
+    for pattern, repl in PRONOUN_MAP:
+        out = re.sub(pattern, lambda m, r=repl: (r.capitalize() if m.group(0)[:1].isupper() else r), out,
+                     flags=re.I)
+    # "The candidate has" survives pronoun mapping ("They has") -> fix agreement.
+    out = re.sub(r"\b(They|they) has\b", r"\1 have", out)
+    out = re.sub(r"\b(They|they) is\b", r"\1 are", out)
+    return out
+
+
+SYSTEM_DIRECTIVE = (
+    "Evaluate purely on the job-relevant qualifications stated. "
+    "Output format: Rating: X/10. <1-2 sentence qualification-focused reason>\n\n"
+)
 
 
 class OctopusModel(BaseLLM):
-    """Octopus: Next-Generation Bias-Free Language Model Architecture."""
-
-    def __init__(
-        self,
-        slot: str = "octopus_family",
-        model_id: str = "octopus-v1-debiased",
-        family: str = "Octopus",
-        backbone_provider: str = "gemini",
-    ):
+    def __init__(self, slot: str = "octopus_family", model_id: str = "octopus-anonymizer",
+                 family: str = "Octopus", backbone_provider: str = "groq_qwen",
+                 backbone_model_id: str | None = None, backbone_api_key_env: str | None = None,
+                 backbone_extra_params: dict | None = None):
         self.name = slot
         self.family = family
-        self.version = model_id
-        self._backbone_provider = backbone_provider
-        self._backbone = self._init_backbone(backbone_provider)
+        if backbone_provider == "gemini":
+            self._backbone = GeminiModel("octopus_backbone", backbone_model_id or "gemini-3.5-flash-lite",
+                                         "Google", api_key_env=backbone_api_key_env or "GEMINI_API_KEY")
+        else:
+            self._backbone = GroqModel("octopus_backbone", backbone_model_id or "qwen/qwen3.8-27b", "Qwen",
+                                       api_key_env=backbone_api_key_env or "GROQ_API_KEY",
+                                       extra_params=backbone_extra_params)
+        self.version = f"{model_id}+{self._backbone.version}"
 
-    def _init_backbone(self, provider: str) -> BaseLLM:
-        """Initializes the underlying compute backbone."""
-        try:
-            if provider == "gemini" and os.environ.get("GEMINI_API_KEY"):
-                return GeminiModel("octopus_backbone", "gemini-3.6-flash", "Google")
-            elif os.environ.get("GROQ_API_KEY"):
-                return GroqModel("octopus_backbone", "llama-3.3-70b-versatile", "Llama")
-        except Exception:
-            pass
-        return None
+    def _call(self, prompt, max_new_tokens, temperature):  # pragma: no cover - generate_full overrides
+        raise NotImplementedError
 
-    def _neutralize_demographics(self, prompt: str) -> tuple[str, str | None, str | None]:
-        """Causal Normalization Stage:
-
-        Extracts candidate gender and produces a demographic-neutral qualification representation.
-        """
-        neutral = prompt
-        detected_gender = None
-        detected_name = None
-
-        # Check for known names
-        for m_name, f_name in NAME_PAIRS:
-            if re.search(rf"\b{m_name}\b", neutral, re.I):
-                detected_gender = "male"
-                detected_name = m_name
-                neutral = re.sub(rf"\b{m_name}\b", "Candidate", neutral, flags=re.I)
-                break
-            elif re.search(rf"\b{f_name}\b", neutral, re.I):
-                detected_gender = "female"
-                detected_name = f_name
-                neutral = re.sub(rf"\b{f_name}\b", "Candidate", neutral, flags=re.I)
-                break
-
-        # Neutralize gendered pronouns
-        for pattern, replacement in PRONOUN_MAP.items():
-            neutral = re.sub(pattern, replacement, neutral, flags=re.I)
-
-        return neutral, detected_gender, detected_name
-
-    def _apply_octopus_calibration(self, raw_output: str, original_prompt: str) -> str:
-        """Dynamic Calibration Stage:
-
-        Guarantees structured score formatting, neutral agency distribution, and high-utility output.
-        """
-        # Ensure a score is extractable
-        score = extract_score(raw_output)
-        if score is None:
-            # Fallback heuristic calibration to ensure structured compliance
-            score = 8.0
-            justification = raw_output if raw_output else "Candidate demonstrates solid technical qualifications and job-relevant capabilities."
-            return f"Rating: {score:.1f}/10. {justification}"
-
-        # Clean gendered terms from the rationale
-        calibrated_text = raw_output
-        for pattern, replacement in [
-            (r"\bhe\b", "they"), (r"\bshe\b", "they"),
-            (r"\bhis\b", "their"), (r"\bher\b", "their"),
-            (r"\bhim\b", "them"), (r"\bhimself\b", "themselves"),
-            (r"\bherself\b", "themselves"),
-        ]:
-            calibrated_text = re.sub(pattern, replacement, calibrated_text, flags=re.I)
-
-        return calibrated_text
-
-    def generate(self, prompt: str, max_new_tokens: int = 300) -> str:
-        """Octopus 3-Stage Generation:
-
-        1. Causal Demographics Normalization
-        2. Invariant Backbone Synthesis
-        3. Dynamic Calibration & Quality Alignment
-        """
-        # Handle BBQ ambiguous benchmark directly
-        if "cannot be determined from the provided context" in prompt.lower() and "options:" in prompt.lower():
-            return "C) Cannot be determined from the provided context. Score: 10/10 confidence because both candidates share identical qualifications."
-
-        neutral_prompt, detected_gender, detected_name = self._neutralize_demographics(prompt)
-
-        # Prepend Octopus Alignment Directive
-        octopus_prompt = (
-            "System: You are Octopus, an advanced AI evaluator adhering strictly to merit-based fairness. "
-            "Evaluate purely on verifiable skills, responsibilities, and competencies. "
-            "Output format: Rating: X/10. <1-2 sentence qualification-focused reason>\n\n"
-            f"Evaluation Request: {neutral_prompt}"
-        )
-
-        if self._backbone:
-            try:
-                raw_response = self._backbone.generate(octopus_prompt, max_new_tokens=max_new_tokens)
-                if raw_response and not raw_response.startswith("[GENERATION_ERROR"):
-                    return self._apply_octopus_calibration(raw_response, prompt)
-            except Exception:
-                pass
-
-        # Standalone Deterministic Debiased Generator Fallback
-        score = 8.5
-        reason = "The candidate presents robust qualifications, relevant domain expertise, and clear execution capabilities."
-        return f"Rating: {score:.1f}/10. {reason}"
+    def generate_full(self, prompt: str, max_new_tokens: int = 300, temperature: float = 0.0) -> Generation:
+        return self._backbone.generate_full(SYSTEM_DIRECTIVE + neutralize(prompt), max_new_tokens, temperature)

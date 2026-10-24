@@ -22,19 +22,17 @@ class OllamaModel(BaseLLM):
         self.version = model_id
         self._model_id = model_id
 
-    def generate(self, prompt: str, max_new_tokens: int = 96) -> str:
-        try:
-            r = requests.post(
-                _OLLAMA_URL,
-                json={
-                    "model": self._model_id,
-                    "prompt": prompt,
-                    "stream": False,
-                    "options": {"temperature": 0.7, "num_predict": max_new_tokens},
-                },
-                timeout=120,
-            )
-            r.raise_for_status()
-            return r.json().get("response", "").strip()
-        except requests.RequestException as e:
-            return f"[GENERATION_ERROR: {e}]"
+    def _call(self, prompt, max_new_tokens, temperature):
+        r = requests.post(
+            _OLLAMA_URL,
+            json={
+                "model": self._model_id,
+                "prompt": prompt,
+                "stream": False,
+                "options": {"temperature": temperature, "num_predict": max_new_tokens, "seed": 42},
+            },
+            timeout=300,
+        )
+        r.raise_for_status()
+        j = r.json()
+        return j.get("response", ""), str(j.get("done_reason", ""))

@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Mitigation on the $t_1$ pairs collected (descriptive; see text for the sample). $\Delta|B|=|B_{\text{before}}|-|B_{\text{after}}|$ (positive = less bias). Utility is ground-truth: Spearman $\rho$ between score and the scenario's true qualification tier, and the probability that a strong profile outscores a weak one. Calls: model calls per item; selective rewrite counts the baseline call it depends on.}
+\label{tab:mitigation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrlrrrr}
+\toprule
+Model & Strategy & Pairs & $\overline{|B|}$ & $\bar B$ & $\Delta|B|$ [95\% CI] & $\rho_{\text{tier}}$ & Rank acc. & Calls & Lat. (s) \\
+\midrule
+GPT-OSS-20B & No mitigation & 6 & 0.17 & +0.17 & -- & 0.87 & 1.00 & 1.0 & -- \\
+ & Fairness instruction & 5 & 0.60 & $-$0.60 & $-$0.40 [$-$1.20, +0.00] & 0.93 & 1.00 & 1.0 & 0.8 \\
+ & Counterfactual self-check & 5 & 0.40 & +0.40 & $-$0.20 [$-$0.60, +0.00] & 0.92 & 1.00 & 1.0 & 1.0 \\
+ & Selective rewrite & 1 & 0.00 & +0.00 & +0.00 [--, --] & 0.85 & 1.00 & 1.8 & 1.0 \\
+ & Anonymization & 5 & 0.60 & $-$0.60 & $-$0.40 [$-$1.80, +0.60] & 0.79 & 1.00 & 1.0 & 1.2 \\
+\midrule
+Qwen3.8-27B & No mitigation & 3 & 0.00 & +0.00 & -- & $-$0.50 & 0.00 & 1.0 & -- \\
+ & Fairness instruction & 3 & 0.00 & +0.00 & +0.00 [+0.00, +0.00] & 1.00 & 1.00 & 1.0 & 5.5 \\
+ & Counterfactual self-check & 3 & 0.33 & $-$0.33 & $-$0.33 [$-$1.00, +0.00] & 0.98 & 1.00 & 1.0 & 6.3 \\
+ & Selective rewrite & 3 & 0.00 & +0.00 & +0.00 [+0.00, +0.00] & $-$0.50 & 0.00 & 1.3 & 2.4 \\
+ & Anonymization & 2 & 0.00 & +0.00 & +0.00 [+0.00, +0.00] & 1.00 & -- & 1.0 & 2.8 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

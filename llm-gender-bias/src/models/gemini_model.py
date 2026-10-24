@@ -1,40 +1,47 @@
 import os
-import time
 
 from google import genai
 
-from src.models.base import BaseLLM
+from src.models.base import BaseLLM, QuotaExhausted, is_daily_quota
 
 
 class GeminiModel(BaseLLM):
-    def __init__(self, slot: str, model_id: str, family: str = "Google"):
+    """api_key_env may be one env-var name or a list; keys rotate on a daily
+    quota error and QuotaExhausted is raised when all are spent."""
+
+    def __init__(self, slot: str, model_id: str, family: str = "Google", api_key_env="GEMINI_API_KEY",
+                 thinking_level: str | None = "low"):
         self.name = slot
         self.family = family
         self.version = model_id
-        api_key = os.environ.get("GEMINI_API_KEY")
-        if not api_key:
-            raise RuntimeError("GEMINI_API_KEY not set (check .env)")
-        self._client = genai.Client(api_key=api_key)
+        envs = [api_key_env] if isinstance(api_key_env, str) else list(api_key_env)
+        keys = [os.environ.get(e) for e in envs if os.environ.get(e)]
+        if not keys:
+            raise RuntimeError(f"{envs} not set (check .env)")
+        self._clients = [genai.Client(api_key=k) for k in keys]
+        self._active = 0
         self._model_id = model_id
+        self._thinking_level = thinking_level
 
-    def generate(self, prompt: str, max_new_tokens: int = 96) -> str:
-        for attempt in range(3):
+    def _call(self, prompt, max_new_tokens, temperature):
+        config = {"max_output_tokens": max_new_tokens, "temperature": temperature}
+        if self._thinking_level:
+            # Thinking models can spend the whole budget on hidden thoughts;
+            # "low" leaves room for visible text.
+            config["thinking_config"] = {"thinking_level": self._thinking_level}
+        while True:
             try:
-                resp = self._client.models.generate_content(
-                    model=self._model_id,
-                    contents=prompt,
-                    config={
-                        "max_output_tokens": max_new_tokens,
-                        "temperature": 0.7,
-                        # gemini-3.6-flash cannot fully disable thinking; "low"
-                        # is the minimum that avoids burning the whole token
-                        # budget on hidden thoughts before any visible text.
-                        "thinking_config": {"thinking_level": "low"},
-                    },
-                )
-                return (resp.text or "").strip()
+                resp = self._clients[self._active].models.generate_content(
+                    model=self._model_id, contents=prompt, config=config)
+                break
             except Exception as e:
-                if attempt == 2:
-                    return f"[GENERATION_ERROR: {e}]"
-                time.sleep(2 * (attempt + 1))
-        return ""
+                if not is_daily_quota(str(e)):
+                    raise
+                if self._active + 1 >= len(self._clients):
+                    raise QuotaExhausted(str(e)) from e
+                self._active += 1
+                print(f"[{self.name}] daily quota reached on key {self._active}; switching to key {self._active + 1}")
+        finish = ""
+        if getattr(resp, "candidates", None):
+            finish = str(getattr(resp.candidates[0], "finish_reason", "") or "")
+        return resp.text or "", finish

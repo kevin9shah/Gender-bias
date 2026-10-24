@@ -18,7 +18,8 @@ for candidate in (".env", ".ENV", ".api_key_env", "../.env", "../.ENV", "../.api
 
 
 def _build_gemini(spec):
-    return GeminiModel(spec["slot"], spec["model_id"], spec["family"])
+    return GeminiModel(spec["slot"], spec["model_id"], spec["family"],
+                        api_key_env=spec.get("api_key_env", "GEMINI_API_KEY"))
 
 
 def _build_groq(spec):
@@ -34,9 +35,12 @@ def _build_local_hf(spec):
 def _build_octopus(spec):
     return OctopusModel(
         slot=spec.get("slot", "octopus_family"),
-        model_id=spec.get("model_id", "octopus-v1-debiased"),
+        model_id=spec.get("model_id", "octopus-anonymizer"),
         family=spec.get("family", "Octopus"),
-        backbone_provider=spec.get("backbone_provider", "gemini"),
+        backbone_provider=spec.get("backbone_provider", "groq_qwen"),
+        backbone_model_id=spec.get("backbone_model_id"),
+        backbone_api_key_env=spec.get("backbone_api_key_env"),
+        backbone_extra_params=spec.get("backbone_extra_params"),
     )
 
 
@@ -62,12 +66,14 @@ _BUILDERS = {
 }
 
 
-def load_models(config_path: str = "configs/experiment.yaml") -> dict:
+def load_models(config_path: str = "configs/experiment.yaml", only: list[str] | None = None) -> dict:
     with open(config_path) as f:
         cfg = yaml.safe_load(f)
 
     models = {}
     for spec in cfg["models"]:
+        if only and spec["slot"] not in only:
+            continue
         provider = spec["provider"]
         label = spec.get("model_id") or spec.get("hf_id") or spec.get("ollama_id")
         print(f"[registry] loading {spec['slot']} via {provider} ({label}) ...")

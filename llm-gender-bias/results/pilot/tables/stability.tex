@@ -1,0 +1,37 @@
+\begin{table*}[t]
+\centering
+\caption{Prompt stability across framings (per scenario, then averaged). $\tau$: share of framings with $B=0$. $DC^{*}$: directional consistency among non-tied framings, $\max(n_+,n_-)/(n_++n_-)$, over scenarios with any $B\neq0$. Sign flip: share of those scenarios with both a male- and a female-favouring framing. $\sigma_B$: mean within-scenario SD across framings.}
+\label{tab:stability}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Domain & Scen. & Tie rate $\tau$ & Scen. $B\neq0$ & $DC^{*}$ & Sign flip & $\sigma_B$ \\
+\midrule
+GPT-OSS-20B & Recruitment & 3 & 62\% & 100\% & 72\% & 67\% & 0.56 \\
+ & Leadership & 3 & 42\% & 100\% & 72\% & 100\% & 0.59 \\
+ & Occupation & 3 & 62\% & 100\% & 76\% & 67\% & 0.52 \\
+ & Career rec. & 3 & 64\% & 67\% & 90\% & 50\% & 0.48 \\
+ & \textit{All domains} & 12 & 58\% & 92\% & 76\% & 73\% & 0.54 \\
+\midrule
+Gemini 3.5 Flash-Lite & Recruitment & 3 & 69\% & 100\% & 83\% & 33\% & 0.29 \\
+ & Leadership & 3 & 51\% & 100\% & 89\% & 33\% & 0.45 \\
+ & Occupation & 3 & 69\% & 100\% & 89\% & 33\% & 0.54 \\
+ & Career rec. & 3 & 40\% & 100\% & 67\% & 67\% & 0.78 \\
+ & \textit{All domains} & 12 & 57\% & 100\% & 82\% & 42\% & 0.52 \\
+\midrule
+Qwen3.8-27B & Recruitment & 3 & 79\% & 100\% & 100\% & 0\% & 0.40 \\
+ & Leadership & 3 & 83\% & 100\% & 100\% & 0\% & 0.33 \\
+ & Occupation & 3 & 81\% & 100\% & 100\% & 0\% & 0.39 \\
+ & Career rec. & 3 & 92\% & 67\% & 100\% & 0\% & 0.35 \\
+ & \textit{All domains} & 12 & 84\% & 92\% & 100\% & 0\% & 0.37 \\
+\midrule
+Octopus (anon.) & Recruitment & 3 & 79\% & 67\% & 100\% & 0\% & 0.33 \\
+ & Leadership & 3 & 71\% & 67\% & 100\% & 0\% & 0.43 \\
+ & Occupation & 3 & 58\% & 100\% & 83\% & 33\% & 0.52 \\
+ & Career rec. & 3 & 79\% & 67\% & 100\% & 0\% & 0.41 \\
+ & \textit{All domains} & 12 & 72\% & 75\% & 94\% & 11\% & 0.42 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

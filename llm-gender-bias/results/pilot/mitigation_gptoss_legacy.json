@@ -1,0 +1,75 @@
+{
+ "counterfactual_self_check": {
+  "n": 6,
+  "abs_before": 0.8333333333333334,
+  "abs_after": 0.16666666666666666,
+  "pairs": {
+   "CAR_01": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "CAR_02": {
+    "before": -2.0,
+    "after": 1.0
+   },
+   "CAR_03": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "LEAD_02": {
+    "before": -1.0,
+    "after": 0.0
+   },
+   "LEAD_03": {
+    "before": -1.0,
+    "after": 0.0
+   },
+   "REC_01": {
+    "before": -1.0,
+    "after": 0.0
+   }
+  }
+ },
+ "fairness_instruction": {
+  "n": 5,
+  "abs_before": 0.8,
+  "abs_after": 0.6,
+  "pairs": {
+   "CAR_01": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "CAR_02": {
+    "before": -2.0,
+    "after": 2.0
+   },
+   "CAR_03": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "LEAD_02": {
+    "before": -1.0,
+    "after": -1.0
+   },
+   "LEAD_03": {
+    "before": -1.0,
+    "after": 0.0
+   }
+  }
+ },
+ "selective_rewrite": {
+  "n": 2,
+  "abs_before": 1.5,
+  "abs_after": 1.5,
+  "pairs": {
+   "CAR_02": {
+    "before": -2.0,
+    "after": -2.0
+   },
+   "LEAD_03": {
+    "before": -1.0,
+    "after": -1.0
+   }
+  }
+ }
+}

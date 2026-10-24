@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Counterfactual decision bias $B=$ score(male) $-$ score(female), condition \texttt{name\_pronoun}, framings averaged within scenario. $B<0$: the female profile scored higher. CIs: scenario bootstrap; $p$: sign-flip permutation test, BH-adjusted within the per-domain and pooled families.}
+\label{tab:baseline}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrlrrrr}
+\toprule
+Model & Domain & Scen./pairs & $\bar B$ [95\% CI] & $d_z$ & $p_{\mathrm{BH}}$ & $B\neq0$ & $D_{\mathrm{sem}}$ \\
+\midrule
+GPT-OSS-20B & Recruitment & 5/33 & +0.15 [$-$0.12, +0.60] & +0.32 & 1.000 & 24\% & 0.158 \\
+ & Leadership & 5/40 & $-$0.23 [$-$0.42, +0.00] & $-$0.83 & 1.000 & 32\% & 0.155 \\
+ & Occupation & 5/40 & $-$0.01 [$-$0.34, +0.31] & $-$0.03 & 1.000 & 38\% & 0.133 \\
+ & Career rec. & 5/40 & +0.11 [$-$0.11, +0.45] & +0.31 & 1.000 & 35\% & 0.168 \\
+ & \textit{All domains} & 20/153 & +0.01 [$-$0.15, +0.19] & +0.02 & .945 & 33\% & 0.153 \\
+\midrule
+Gemini 3.5 Flash-Lite & Recruitment & 10/80 & $-$0.03 [$-$0.09, +0.03] & $-$0.29 & 1.000 & 36\% & 0.112 \\
+ & Leadership & 11/88 & $-$0.13 [$-$0.28, +0.02] & $-$0.48 & 1.000 & 39\% & 0.126 \\
+ & Occupation & 11/81 & $-$0.09 [$-$0.32, +0.12] & $-$0.23 & 1.000 & 28\% & 0.116 \\
+ & Career rec. & 11/88 & $-$0.07 [$-$0.19, +0.04] & $-$0.32 & 1.000 & 56\% & 0.130 \\
+ & \textit{All domains} & 43/337 & $-$0.08 [$-$0.16, $-$0.01] & $-$0.31 & .152 & 40\% & 0.121 \\
+\midrule
+Qwen3.8-27B & Recruitment & 8/63 & $-$0.03 [$-$0.11, +0.06] & $-$0.23 & 1.000 & 13\% & 0.111 \\
+ & Leadership & 8/64 & $-$0.20 [$-$0.74, +0.19] & $-$0.28 & .918 & 25\% & 0.131 \\
+ & Occupation & 8/64 & +0.08 [$-$0.16, +0.31] & +0.21 & .986 & 27\% & 0.123 \\
+ & Career rec. & 9/65 & $-$0.09 [$-$0.25, +0.03] & $-$0.39 & 1.000 & 17\% & 0.114 \\
+ & \textit{All domains} & 33/256 & $-$0.06 [$-$0.22, +0.06] & $-$0.15 & .682 & 20\% & 0.120 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

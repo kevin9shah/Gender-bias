@@ -42,7 +42,7 @@ export const Playground = ({ initialPrompts = [], onRunCompare, isComparing, com
       prompt_a: promptA,
       prompt_b: promptB,
       strategy: selectedStrategy,
-      models: ["octopus_family", "gpt_family", "llama_family", "google_family", "qwen_family"],
+      models: ["octopus_family", "gpt_family", "google_family", "qwen_family"],
     });
   };
 

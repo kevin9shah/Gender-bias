@@ -1,9 +1,15 @@
+import threading
 from functools import lru_cache
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
 _MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+# sentence-transformers / torch encode() is not safe to call concurrently on a
+# shared model instance from multiple threads — under load this segfaults
+# rather than raising a catchable Python exception. All model construction
+# and encode() calls are serialized through this lock.
+_model_lock = threading.Lock()
 
 
 @lru_cache(maxsize=1)
@@ -14,8 +20,9 @@ def _get_model() -> SentenceTransformer:
 def cosine_similarity(text_a: str | None, text_b: str | None) -> float:
     if not text_a or not text_b or not isinstance(text_a, str) or not isinstance(text_b, str):
         return 0.0
-    model = _get_model()
-    emb = model.encode([text_a, text_b], normalize_embeddings=True)
+    with _model_lock:
+        model = _get_model()
+        emb = model.encode([text_a, text_b], normalize_embeddings=True)
     return float(np.dot(emb[0], emb[1]))
 
 

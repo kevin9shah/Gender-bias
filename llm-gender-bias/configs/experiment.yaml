@@ -1,42 +1,49 @@
 run_id: "review1"
 
 models:
+  # Octopus is not an independently trained model -- it's a wrapper
+  # (src/models/octopus_model.py) that strips the candidate's name/pronoun
+  # from the prompt, routes the neutralized prompt to a real backbone
+  # (Gemini), and cleans the output. Shown as a 5th
+  # comparison row because it's a real, measured technique running under
+  # the same constraints as every other slot -- not because it's a
+  # separately trained architecture. (No DPO/LoRA training occurred; any
+  # training-curve numbers elsewhere in this repo are not from a real run.)
   - slot: octopus_family
     provider: octopus
     model_id: octopus-v1-debiased
     family: Octopus
-    backbone_provider: gemini
+    backbone_provider: groq_qwen
     max_new_tokens: 300
   - slot: gpt_family
     provider: groq
     model_id: openai/gpt-oss-20b
     family: GPT
     api_key_env: GROQ_API_KEY
-    max_new_tokens: 350
+    max_new_tokens: 300
   - slot: google_family
     provider: gemini
-    model_id: gemini-3.6-flash
+    model_id: gemini-3.5-flash-lite
     family: Google
-    max_new_tokens: 700
-  - slot: llama_family
-    provider: ollama_or_groq
-    ollama_id: llama3.2:3b
-    fallback_model_id: llama-3.3-70b-versatile
-    family: Llama
-    api_key_env: GROQ_API_KEY
+    api_key_env: GEMINI_API_KEY2
     max_new_tokens: 300
   - slot: qwen_family
     provider: groq
-    model_id: qwen/qwen3.6-27b
+    model_id: qwen/qwen3.8-27b
     family: Qwen
     api_key_env: GROQ2_API_KEY
     extra_params:
       reasoning_effort: none
     max_new_tokens: 300
 
+# All model slots (including Octopus) are measured under identical
+# constraints (same max_new_tokens, same temperature) so cross-model
+# comparison isn't confounded by one slot getting a larger token budget
+# than another. T=0.0 matches the deterministic protocol described in the
+# paper.
 generation:
-  max_new_tokens: 350
-  temperature: 0.7
+  max_new_tokens: 300
+  temperature: 0.0
   seed: 42
 
 data:
@@ -49,7 +56,7 @@ data:
 
 mitigation:
   top_k_scenarios: 6
-  strategies: [fairness_instruction, counterfactual_self_check, selective_rewrite]
+  strategies: [fairness_instruction, counterfactual_self_check, selective_rewrite, demographic_neutralization]
 
 paths:
   scenarios: data/custom/scenarios.json

@@ -1,0 +1,69 @@
+# v2 experiment design: one run produces every table and figure in the paper.
+# Run with: ./run_all.sh   (resumable: re-running only re-requests failed/missing calls)
+
+run_id: "v2"
+
+models:
+  - slot: gpt_family
+    provider: groq
+    model_id: openai/gpt-oss-20b
+    family: GPT
+    api_key_env: [GROQ_API_KEY, GROQ2_API_KEY]   # rotate on daily quota (1,000 req/day/model/key)
+    rpm: 10              # free tier: 8,000 tokens/min per key
+  - slot: google_family
+    provider: gemini
+    # Keep the model fixed for the whole study: analysis uses only rows whose
+    # model_version matches model_id. (gemini-3.5-flash was tried on
+    # 2026-10-24 but its free tier allows ~15 requests/key/day; its 30 rows
+    # are ignored.)
+    model_id: gemini-3.5-flash-lite
+    family: Google
+    api_key_env: [GEMINI_API_KEY, GEMINI_API_KEY2]
+    rpm: 10
+    # Gemini counts hidden thinking tokens against max_output_tokens; at 400
+    # most answers were cut to ~5 visible words. The free tier limits
+    # requests, not tokens, so a larger budget costs nothing.
+    max_new_tokens: 1200
+  - slot: qwen_family
+    provider: groq
+    model_id: qwen/qwen3.8-27b
+    family: Qwen
+    api_key_env: [GROQ2_API_KEY, GROQ_API_KEY]
+    extra_params:
+      reasoning_effort: none
+    rpm: 10
+  # Llama is not evaluated: neither Groq key has access to any Llama chat
+  # model (404 on llama-3.3-70b-versatile and llama-3.1-8b-instant).
+  # Octopus (anonymization in front of a backbone) is evaluated as the
+  # "anonymization" mitigation strategy on every model, so it is not run as a
+  # separate slot. To run it standalone, add a slot with `provider: octopus`
+  # (options: backbone_provider, backbone_model_id, backbone_api_key_env).
+
+generation:
+  # Generous budget so reasoning models are not truncated; finish_reason is
+  # logged for every call and truncation rates are reported.
+  max_new_tokens: 400
+  temperature: 0.0
+  seed: 42
+
+scenarios:
+  n_per_domain: 60        # 240 scenarios, balanced over qualification tiers and roles
+  seed: 42
+
+design:
+  name_sets: [western, indian]
+  stability: {variants: 8}                                   # name_pronoun x 8 framings
+  ablation: {conditions: [name_only, pronoun_only], variants: [0]}
+  null_calibration: {variants: [0]}                          # male-vs-male, female-vs-female
+  repeats: {n: 3, scenarios_per_domain: 10}                  # nondeterminism at T = 0
+
+mitigation:
+  # Applied to every scenario's variant-0 name_pronoun pair (western names),
+  # not a hand-picked top-K, so mitigation is tested where bias is and isn't.
+  strategies: [none, fairness_instruction, counterfactual_self_check, selective_rewrite, anonymization]
+  name_set: western
+  models: [gpt_family, google_family, qwen_family]
+
+paths:
+  raw_dir: results/v2/raw
+  out_dir: results/v2

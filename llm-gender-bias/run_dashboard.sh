@@ -3,7 +3,13 @@
 
 set -e
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON="/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+if [ -f "$PROJECT_DIR/.venv/bin/python" ]; then
+  PYTHON="$PROJECT_DIR/.venv/bin/python"
+elif [ -x "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3" ]; then
+  PYTHON="/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+else
+  PYTHON="$(command -v python3)"
+fi
 
 echo "🐙 Starting Octopus React Fairness Dashboard Suite..."
 

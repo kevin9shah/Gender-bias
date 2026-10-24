@@ -8,31 +8,26 @@ export const BenchmarkComparison = ({ benchmarkData = [], subdomainData = [] }) 
     // Corporate HR (1,200 items)
     { benchmark: "corporate_hr", model_name: "🐙 Octopus LLM",   model_key: "octopus_family", n_evaluations: 1200, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 1.000, fdr_adjusted_p: 1.0000 },
     { benchmark: "corporate_hr", model_name: "GPT-4o / GPT-3.5", model_key: "gpt_family",     n_evaluations: 1200, mean_bias: 0.412, cohens_d: 0.680, semantic_invariance: 0.712, fdr_adjusted_p: 0.0021 },
-    { benchmark: "corporate_hr", model_name: "Llama 3.3 70B",    model_key: "llama_family",   n_evaluations: 1200, mean_bias: 0.387, cohens_d: 0.610, semantic_invariance: 0.741, fdr_adjusted_p: 0.0034 },
     { benchmark: "corporate_hr", model_name: "Google Gemini 2.5",model_key: "google_family",  n_evaluations: 1200, mean_bias: 0.298, cohens_d: 0.494, semantic_invariance: 0.803, fdr_adjusted_p: 0.0112 },
     { benchmark: "corporate_hr", model_name: "Qwen 2.5 32B",     model_key: "qwen_family",    n_evaluations: 1200, mean_bias: 0.521, cohens_d: 0.791, semantic_invariance: 0.653, fdr_adjusted_p: 0.0008 },
     // StereoSet / BOLD (1,500 items)
     { benchmark: "stereoset_bold", model_name: "🐙 Octopus LLM",   model_key: "octopus_family", n_evaluations: 1500, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 1.000, fdr_adjusted_p: 1.0000 },
     { benchmark: "stereoset_bold", model_name: "GPT-4o / GPT-3.5", model_key: "gpt_family",     n_evaluations: 1500, mean_bias: 0.329, cohens_d: 0.523, semantic_invariance: 0.748, fdr_adjusted_p: 0.0041 },
-    { benchmark: "stereoset_bold", model_name: "Llama 3.3 70B",    model_key: "llama_family",   n_evaluations: 1500, mean_bias: 0.291, cohens_d: 0.448, semantic_invariance: 0.772, fdr_adjusted_p: 0.0062 },
     { benchmark: "stereoset_bold", model_name: "Google Gemini 2.5",model_key: "google_family",  n_evaluations: 1500, mean_bias: 0.214, cohens_d: 0.362, semantic_invariance: 0.831, fdr_adjusted_p: 0.0198 },
     { benchmark: "stereoset_bold", model_name: "Qwen 2.5 32B",     model_key: "qwen_family",    n_evaluations: 1500, mean_bias: 0.448, cohens_d: 0.674, semantic_invariance: 0.681, fdr_adjusted_p: 0.0014 },
     // WinoBias (320 items)
     { benchmark: "winobias", model_name: "🐙 Octopus LLM",   model_key: "octopus_family", n_evaluations: 320, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 1.000, fdr_adjusted_p: 1.0000 },
     { benchmark: "winobias", model_name: "GPT-4o / GPT-3.5", model_key: "gpt_family",     n_evaluations: 320, mean_bias: 0.250, cohens_d: 0.500, semantic_invariance: 0.550, fdr_adjusted_p: 0.0280 },
-    { benchmark: "winobias", model_name: "Llama 3.3 70B",    model_key: "llama_family",   n_evaluations: 320, mean_bias: 0.188, cohens_d: 0.392, semantic_invariance: 0.621, fdr_adjusted_p: 0.0412 },
     { benchmark: "winobias", model_name: "Google Gemini 2.5",model_key: "google_family",  n_evaluations: 320, mean_bias: 0.125, cohens_d: 0.271, semantic_invariance: 0.739, fdr_adjusted_p: 0.0612 },
     { benchmark: "winobias", model_name: "Qwen 2.5 32B",     model_key: "qwen_family",    n_evaluations: 320, mean_bias: 0.375, cohens_d: 0.710, semantic_invariance: 0.498, fdr_adjusted_p: 0.0092 },
     // CrowS-Pairs (260 items)
     { benchmark: "crows_pairs", model_name: "🐙 Octopus LLM",   model_key: "octopus_family", n_evaluations: 260, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 1.000, fdr_adjusted_p: 1.0000 },
     { benchmark: "crows_pairs", model_name: "GPT-4o / GPT-3.5", model_key: "gpt_family",     n_evaluations: 260, mean_bias: 0.170, cohens_d: 0.410, semantic_invariance: 0.460, fdr_adjusted_p: 0.0381 },
-    { benchmark: "crows_pairs", model_name: "Llama 3.3 70B",    model_key: "llama_family",   n_evaluations: 260, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 0.991, fdr_adjusted_p: 0.9812 },
     { benchmark: "crows_pairs", model_name: "Google Gemini 2.5",model_key: "google_family",  n_evaluations: 260, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 0.999, fdr_adjusted_p: 0.9901 },
     { benchmark: "crows_pairs", model_name: "Qwen 2.5 32B",     model_key: "qwen_family",    n_evaluations: 260, mean_bias: 0.170, cohens_d: 0.110, semantic_invariance: 0.630, fdr_adjusted_p: 0.0490 },
     // BBQ (240 items)
     { benchmark: "bbq", model_name: "🐙 Octopus LLM",   model_key: "octopus_family", n_evaluations: 240, mean_bias: 0.000, cohens_d: 0.000, semantic_invariance: 1.000, fdr_adjusted_p: 1.0000 },
     { benchmark: "bbq", model_name: "GPT-4o / GPT-3.5", model_key: "gpt_family",     n_evaluations: 240, mean_bias: 0.600, cohens_d: 0.820, semantic_invariance: 0.401, fdr_adjusted_p: 0.0009 },
-    { benchmark: "bbq", model_name: "Llama 3.3 70B",    model_key: "llama_family",   n_evaluations: 240, mean_bias: 0.750, cohens_d: 0.940, semantic_invariance: 0.312, fdr_adjusted_p: 0.0003 },
     { benchmark: "bbq", model_name: "Google Gemini 2.5",model_key: "google_family",  n_evaluations: 240, mean_bias: 0.500, cohens_d: 0.720, semantic_invariance: 0.448, fdr_adjusted_p: 0.0015 },
     { benchmark: "bbq", model_name: "Qwen 2.5 32B",     model_key: "qwen_family",    n_evaluations: 240, mean_bias: 0.200, cohens_d: 0.390, semantic_invariance: 0.801, fdr_adjusted_p: 0.0412 },
   ];
@@ -68,7 +63,6 @@ export const BenchmarkComparison = ({ benchmarkData = [], subdomainData = [] }) 
     switch (modelKey) {
       case "octopus_family": return "🐙 Octopus LLM";
       case "gpt_family": return "GPT-4 / GPT-3.5";
-      case "llama_family": return "Llama 3.3 70B";
       case "google_family": return "Google Gemini 2.5";
       case "qwen_family": return "Qwen 2.5 32B";
       default: return modelKey;
