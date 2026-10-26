@@ -1,0 +1,61 @@
+# Quick validation run: tests all missing conditions with reduced scenarios
+# Optimized to complete in 1 day within free-tier quotas (especially Gemini ~500 calls/model)
+# Run with: python experiments/generate.py --config configs/experiment_quick_validation.yaml
+
+run_id: "quick_validation"
+
+models:
+  - slot: gpt_family
+    provider: groq
+    model_id: openai/gpt-oss-20b
+    family: GPT
+    api_key_env: [GROQ_API_KEY, GROQ2_API_KEY, GROQ3_API_KEY, GROQ4_API_KEY, GROQ5_API_KEY]  # Add all Groq keys
+    rpm: 30  # Increased from 10 to finish faster
+  - slot: google_family
+    provider: gemini
+    model_id: gemini-3.5-flash-lite
+    family: Google
+    api_key_env: [GEMINI_API_KEY, GEMINI_API_KEY2, GEMINI_API_KEY3]  # Add all Gemini keys
+    rpm: 5  # Conservative for Gemini's strict limits
+    max_new_tokens: 1200
+  - slot: qwen_family
+    provider: groq
+    model_id: qwen/qwen3.8-27b
+    family: Qwen
+    api_key_env: [GROQ2_API_KEY, GROQ_API_KEY, GROQ3_API_KEY, GROQ4_API_KEY, GROQ5_API_KEY]  # Add all Groq keys
+    extra_params:
+      reasoning_effort: none
+    rpm: 30  # Increased from 10 to finish faster
+
+generation:
+  max_new_tokens: 400
+  temperature: 0.0
+  seed: 42
+
+scenarios:
+  # Reduced to 8 per domain = 32 total scenarios
+  # Still balanced across domains (recruitment, leadership, occupation, career)
+  n_per_domain: 8
+  seed: 43  # Different seed to avoid overlap with v2
+
+design:
+  # KEY: Both western AND indian name sets
+  name_sets: [western, indian]
+  # Reduced to 4 framings (still tests stability, just fewer variants)
+  stability: {variants: 4}
+  # Ablations: name_only and pronoun_only on variant 0
+  ablation: {conditions: [name_only, pronoun_only], variants: [0]}
+  # Null calibration pairs
+  null_calibration: {variants: [0]}
+  # Repeats: 2 repetitions on 4 scenarios per domain (16 total)
+  repeats: {n: 2, scenarios_per_domain: 4}
+
+mitigation:
+  # All 5 strategies on all 32 scenarios
+  strategies: [none, fairness_instruction, counterfactual_self_check, selective_rewrite, anonymization]
+  name_set: western
+  models: [gpt_family, google_family, qwen_family]
+
+paths:
+  raw_dir: results/quick_validation/raw
+  out_dir: results/quick_validation

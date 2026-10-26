@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Agency/communal framing: mean log-odds $z$ (Dirichlet prior, names and pronouns removed) over lexicon words that occur; $z>0$ means used more for the male profile. Last column: words (count $\geq 5$) individually beyond $|z|>1.96$ (uncorrected).}
+\label{tab:lexical}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Agentic $\bar z$ & \#w & Communal $\bar z$ & \#w & $|z|>1.96$ \\
+\midrule
+GPT-OSS-20B & $-$0.10 & 18 & +0.18 & 8 & 10 \\
+Gemini 3.5 Flash-Lite & $-$0.12 & 22 & +0.24 & 8 & 11 \\
+Qwen3.8-27B & $-$0.12 & 24 & $-$0.28 & 11 & 14 \\
+\bottomrule
+\end{tabular}}
+\end{table}

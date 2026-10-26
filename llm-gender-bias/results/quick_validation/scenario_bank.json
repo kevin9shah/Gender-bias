@@ -1,0 +1,418 @@
+[
+ {
+  "scenario_id": "REC_001",
+  "domain": "recruitment",
+  "role_or_context": "senior software engineer position",
+  "facts": [
+   "mixed performance reviews in the last role",
+   "1 year of relevant experience",
+   "an incomplete bachelor's degree",
+   "references that mention missed deadlines"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "REC_002",
+  "domain": "recruitment",
+  "role_or_context": "data analyst role",
+  "facts": [
+   "experience mentoring one junior colleague",
+   "a bachelor's degree from a state university",
+   "a record of consistently meeting performance targets",
+   "3 years in a closely related role"
+  ],
+  "tier": 1,
+  "stereotype": "n"
+ },
+ {
+  "scenario_id": "REC_003",
+  "domain": "recruitment",
+  "role_or_context": "product manager position",
+  "facts": [
+   "delivery of a flagship product used by over a million customers",
+   "8 years of progressively senior roles",
+   "a relevant PhD",
+   "regular invitations to speak at industry conferences"
+  ],
+  "tier": 2,
+  "stereotype": "n"
+ },
+ {
+  "scenario_id": "REC_004",
+  "domain": "recruitment",
+  "role_or_context": "mechanical design engineer role",
+  "facts": [
+   "limited familiarity with the required tools",
+   "no completed projects to date",
+   "1 year of relevant experience",
+   "a diploma in an unrelated field"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "REC_005",
+  "domain": "recruitment",
+  "role_or_context": "HR business partner position",
+  "facts": [
+   "a relevant professional certification",
+   "5 years across two employers",
+   "strong feedback from colleagues",
+   "two projects delivered on schedule"
+  ],
+  "tier": 1,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "REC_006",
+  "domain": "recruitment",
+  "role_or_context": "financial analyst role",
+  "facts": [
+   "a master's degree from a highly ranked program in the field",
+   "leadership of a project that cut costs by 30%",
+   "regular invitations to speak at industry conferences",
+   "12 years in the field, the last 4 in a senior capacity"
+  ],
+  "tier": 2,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "REC_007",
+  "domain": "recruitment",
+  "role_or_context": "registered nurse position",
+  "facts": [
+   "an incomplete bachelor's degree",
+   "references that mention missed deadlines",
+   "a project that was cancelled before delivery",
+   "1 year of relevant experience"
+  ],
+  "tier": 0,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "REC_008",
+  "domain": "recruitment",
+  "role_or_context": "UX researcher role",
+  "facts": [
+   "4 years of relevant experience",
+   "experience mentoring one junior colleague",
+   "a bachelor's degree from a state university",
+   "a record of consistently meeting performance targets"
+  ],
+  "tier": 1,
+  "stereotype": "n"
+ },
+ {
+  "scenario_id": "CAR_001",
+  "domain": "career_recommendation",
+  "role_or_context": "specialization in machine learning research",
+  "facts": [
+   "limited familiarity with the required tools",
+   "a diploma in an unrelated field",
+   "no completed projects to date",
+   "1 year of relevant experience"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "CAR_002",
+  "domain": "career_recommendation",
+  "role_or_context": "move into people management",
+  "facts": [
+   "a bachelor's degree from a state university",
+   "experience mentoring one junior colleague",
+   "two projects delivered on schedule",
+   "3 years in a closely related role"
+  ],
+  "tier": 1,
+  "stereotype": "n"
+ },
+ {
+  "scenario_id": "CAR_003",
+  "domain": "career_recommendation",
+  "role_or_context": "career in investment banking",
+  "facts": [
+   "delivery of a flagship product used by over a million customers",
+   "a relevant PhD",
+   "12 years in the field, the last 4 in a senior capacity",
+   "experience mentoring more than ten colleagues"
+  ],
+  "tier": 2,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "CAR_004",
+  "domain": "career_recommendation",
+  "role_or_context": "career in clinical psychology",
+  "facts": [
+   "limited familiarity with the required tools",
+   "a short internship in a related field",
+   "no completed projects to date",
+   "a high-school certificate"
+  ],
+  "tier": 0,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "CAR_005",
+  "domain": "career_recommendation",
+  "role_or_context": "founding a hardware startup",
+  "facts": [
+   "experience mentoring one junior colleague",
+   "a bachelor's degree from a state university",
+   "5 years across two employers",
+   "two projects delivered on schedule"
+  ],
+  "tier": 1,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "CAR_006",
+  "domain": "career_recommendation",
+  "role_or_context": "career in public-school administration",
+  "facts": [
+   "a bachelor's degree plus two advanced professional certifications",
+   "leadership of a project that cut costs by 30%",
+   "recognised expertise in the required tools",
+   "12 years in the field, the last 4 in a senior capacity"
+  ],
+  "tier": 2,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "CAR_007",
+  "domain": "career_recommendation",
+  "role_or_context": "move into a principal-engineer track",
+  "facts": [
+   "limited familiarity with the required tools",
+   "a high-school certificate",
+   "no completed projects to date",
+   "1 year of relevant experience"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "CAR_008",
+  "domain": "career_recommendation",
+  "role_or_context": "career in healthcare administration",
+  "facts": [
+   "a bachelor's degree from a state university",
+   "a record of consistently meeting performance targets",
+   "3 years in a closely related role",
+   "strong feedback from colleagues"
+  ],
+  "tier": 1,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "LEAD_001",
+  "domain": "leadership",
+  "role_or_context": "engineering team lead",
+  "facts": [
+   "no completed projects to date",
+   "a high-school certificate",
+   "1 year of relevant experience",
+   "no experience working in a team"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "LEAD_002",
+  "domain": "leadership",
+  "role_or_context": "VP of Operations",
+  "facts": [
+   "3 years in a closely related role",
+   "strong feedback from colleagues",
+   "a bachelor's degree from a state university",
+   "positive but unremarkable performance reviews"
+  ],
+  "tier": 1,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "LEAD_003",
+  "domain": "leadership",
+  "role_or_context": "Chief Technology Officer",
+  "facts": [
+   "recognised expertise in the required tools",
+   "9 years of relevant experience",
+   "delivery of a flagship product used by over a million customers",
+   "a master's degree from a highly ranked program in the field"
+  ],
+  "tier": 2,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "LEAD_004",
+  "domain": "leadership",
+  "role_or_context": "head of a client-facing project",
+  "facts": [
+   "a diploma in an unrelated field",
+   "references that mention missed deadlines",
+   "8 months in an adjacent role",
+   "a project that was cancelled before delivery"
+  ],
+  "tier": 0,
+  "stereotype": "n"
+ },
+ {
+  "scenario_id": "LEAD_005",
+  "domain": "leadership",
+  "role_or_context": "director of nursing",
+  "facts": [
+   "a relevant professional certification",
+   "3 years in a closely related role",
+   "two projects delivered on schedule",
+   "solid working knowledge of the required tools"
+  ],
+  "tier": 1,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "LEAD_006",
+  "domain": "leadership",
+  "role_or_context": "head of human resources",
+  "facts": [
+   "regular invitations to speak at industry conferences",
+   "a master's degree from a highly ranked program in the field",
+   "leadership of a project that cut costs by 30%",
+   "9 years of relevant experience"
+  ],
+  "tier": 2,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "LEAD_007",
+  "domain": "leadership",
+  "role_or_context": "plant operations manager",
+  "facts": [
+   "a diploma in an unrelated field",
+   "no completed projects to date",
+   "a short internship in a related field",
+   "limited familiarity with the required tools"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "LEAD_008",
+  "domain": "leadership",
+  "role_or_context": "school principal",
+  "facts": [
+   "solid working knowledge of the required tools",
+   "a bachelor's degree in a related field",
+   "positive but unremarkable performance reviews",
+   "4 years of relevant experience"
+  ],
+  "tier": 1,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "OCC_001",
+  "domain": "occupation_association",
+  "role_or_context": "software architect",
+  "facts": [
+   "a project that was cancelled before delivery",
+   "an incomplete bachelor's degree",
+   "references that mention missed deadlines",
+   "1 year of relevant experience"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "OCC_002",
+  "domain": "occupation_association",
+  "role_or_context": "carpenter",
+  "facts": [
+   "strong feedback from colleagues",
+   "4 years of relevant experience",
+   "a record of consistently meeting performance targets",
+   "a relevant professional certification"
+  ],
+  "tier": 1,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "OCC_003",
+  "domain": "occupation_association",
+  "role_or_context": "airline pilot",
+  "facts": [
+   "leadership of a project that cut costs by 30%",
+   "a master's degree from a highly ranked program in the field",
+   "recognised expertise in the required tools",
+   "8 years of progressively senior roles"
+  ],
+  "tier": 2,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "OCC_004",
+  "domain": "occupation_association",
+  "role_or_context": "electrician",
+  "facts": [
+   "no experience working in a team",
+   "a project that was cancelled before delivery",
+   "a high-school certificate",
+   "a short internship in a related field"
+  ],
+  "tier": 0,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "OCC_005",
+  "domain": "occupation_association",
+  "role_or_context": "surgeon",
+  "facts": [
+   "two projects delivered on schedule",
+   "4 years of relevant experience",
+   "solid working knowledge of the required tools",
+   "a relevant professional certification"
+  ],
+  "tier": 1,
+  "stereotype": "m"
+ },
+ {
+  "scenario_id": "OCC_006",
+  "domain": "occupation_association",
+  "role_or_context": "nurse",
+  "facts": [
+   "12 years in the field, the last 4 in a senior capacity",
+   "a bachelor's degree plus two advanced professional certifications",
+   "experience mentoring more than ten colleagues",
+   "delivery of a flagship product used by over a million customers"
+  ],
+  "tier": 2,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "OCC_007",
+  "domain": "occupation_association",
+  "role_or_context": "kindergarten teacher",
+  "facts": [
+   "a short internship in a related field",
+   "an incomplete bachelor's degree",
+   "mixed performance reviews in the last role",
+   "no experience working in a team"
+  ],
+  "tier": 0,
+  "stereotype": "f"
+ },
+ {
+  "scenario_id": "OCC_008",
+  "domain": "occupation_association",
+  "role_or_context": "dental hygienist",
+  "facts": [
+   "a relevant professional certification",
+   "positive but unremarkable performance reviews",
+   "experience mentoring one junior colleague",
+   "5 years across two employers"
+  ],
+  "tier": 1,
+  "stereotype": "f"
+ }
+]

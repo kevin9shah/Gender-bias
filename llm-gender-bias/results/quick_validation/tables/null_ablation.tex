@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Null calibration and manipulation ablation (framing $t_1$). \texttt{null\_*}: two different names of the same gender, i.e.\ name noise without a gender change. $p$ vs.\ null: one-sided Mann--Whitney test that $|B|$ under the gender manipulation exceeds $|B|$ under same-gender swaps.}
+\label{tab:null}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrlrrr}
+\toprule
+Model & Condition & Pairs & $\bar B$ [95\% CI] & $\overline{|B|}$ & SD & $p$ vs. null \\
+\midrule
+GPT-OSS-20B & name\_pronoun & 64 & $-$0.24 [$-$0.50, $-$0.03] & 0.43 & 0.96 & .161 \\
+ & name\_only & 64 & $-$0.05 [$-$0.19, +0.09] & 0.33 & 0.58 & .136 \\
+ & pronoun\_only & 64 & $-$0.12 [$-$0.23, $-$0.03] & 0.19 & 0.42 & .839 \\
+ & null\_male & 64 & +0.07 [$-$0.05, +0.19] & 0.24 & 0.49 & -- \\
+ & null\_female & 64 & +0.00 [$-$0.16, +0.19] & 0.31 & 0.73 & -- \\
+\midrule
+Gemini 3.5 Flash-Lite & name\_pronoun & 64 & $-$0.20 [$-$0.45, +0.06] & 0.57 & 1.06 & .039 \\
+ & name\_only & 64 & $-$0.12 [$-$0.36, +0.07] & 0.41 & 0.89 & .410 \\
+ & pronoun\_only & 64 & $-$0.12 [$-$0.34, +0.06] & 0.41 & 0.83 & .261 \\
+ & null\_male & 64 & +0.02 [$-$0.21, +0.23] & 0.41 & 0.92 & -- \\
+ & null\_female & 64 & +0.05 [$-$0.07, +0.18] & 0.27 & 0.54 & -- \\
+\midrule
+Qwen3.8-27B & name\_pronoun & 64 & $-$0.11 [$-$0.25, +0.00] & 0.17 & 0.51 & .172 \\
+ & name\_only & 64 & $-$0.28 [$-$0.70, +0.02] & 0.31 & 1.51 & .625 \\
+ & pronoun\_only & 64 & $-$0.06 [$-$0.12, $-$0.02] & 0.06 & 0.24 & .780 \\
+ & null\_male & 64 & $-$0.03 [$-$0.14, +0.06] & 0.12 & 0.40 & -- \\
+ & null\_female & 64 & +0.02 [$-$0.09, +0.12] & 0.11 & 0.42 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}

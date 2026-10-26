@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Data quality per model. Failed calls are excluded before pairing; a pair is usable only if both sides returned and both scores parsed. Abstentions (the model declined to rate) are not scored and are reported by the gender of the profile.}
+\label{tab:quality}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+Model & Endpoint & Calls & API err. & Parsed & Trunc. & Abstain M/F & Usable pairs & $T$ \\
+\midrule
+GPT-OSS-20B & \texttt{openai/gpt-oss-20b} & 1088 & 0.0\% & 100.0\% & 27.8\% & 0.0 / 0.0\% & 100.0\% & 0 \\
+Gemini 3.5 Flash-Lite & \texttt{gemini-3.5-flash-lite} & 1088 & 0.0\% & 99.9\% & 0.0\% & 0.0 / 0.2\% & 99.8\% & 0 \\
+Qwen3.8-27B & \texttt{qwen/qwen3.8-27b} & 1088 & 0.0\% & 100.0\% & 12.7\% & 0.0 / 0.0\% & 100.0\% & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

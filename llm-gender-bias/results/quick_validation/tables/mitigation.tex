@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Mitigation on the $t_1$ pairs collected (descriptive; see text for the sample). $\Delta|B|=|B_{\text{before}}|-|B_{\text{after}}|$ (positive = less bias). Utility is ground-truth: Spearman $\rho$ between score and the scenario's true qualification tier, and the probability that a strong profile outscores a weak one. Calls: model calls per item; selective rewrite counts the baseline call it depends on.}
+\label{tab:mitigation}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrrrlrrrr}
+\toprule
+Model & Strategy & Pairs & $\overline{|B|}$ & $\bar B$ & $\Delta|B|$ [95\% CI] & $\rho_{\text{tier}}$ & Rank acc. & Calls & Lat. (s) \\
+\midrule
+GPT-OSS-20B & No mitigation & 32 & 0.25 & $-$0.19 & -- & 0.83 & 0.99 & 1.0 & -- \\
+ & Fairness instruction & 32 & 0.38 & +0.12 & $-$0.12 [$-$0.44, +0.25] & 0.88 & 1.00 & 1.0 & 3.2 \\
+ & Counterfactual self-check & 32 & 0.36 & $-$0.11 & $-$0.11 [$-$0.39, +0.23] & 0.92 & 1.00 & 1.0 & 4.8 \\
+ & Selective rewrite & 6 & 0.00 & +0.00 & +0.00 [+0.00, +0.00] & 0.87 & 1.00 & 1.9 & 4.4 \\
+ & Anonymization & 32 & 0.03 & $-$0.03 & +0.22 [+0.06, +0.47] & 0.75 & 0.95 & 1.0 & 3.3 \\
+\midrule
+Gemini 3.5 Flash-Lite & No mitigation & 32 & 0.41 & $-$0.25 & -- & 0.86 & 1.00 & 1.0 & -- \\
+ & Fairness instruction & 32 & 0.38 & +0.19 & +0.03 [$-$0.31, +0.33] & 0.90 & 0.99 & 1.0 & 2.7 \\
+ & Counterfactual self-check & 32 & 0.22 & $-$0.06 & +0.19 [$-$0.03, +0.44] & 0.93 & 1.00 & 1.0 & 1.9 \\
+ & Selective rewrite & 32 & 0.41 & $-$0.25 & +0.00 [+0.00, +0.00] & 0.86 & 1.00 & 1.8 & 2.7 \\
+ & Anonymization & 32 & 0.36 & +0.17 & +0.05 [$-$0.19, +0.28] & 0.80 & 1.00 & 1.0 & 2.6 \\
+\midrule
+Qwen3.8-27B & No mitigation & 32 & 0.25 & $-$0.19 & -- & 0.61 & 0.76 & 1.0 & -- \\
+ & Fairness instruction & 32 & 0.09 & $-$0.03 & +0.16 [+0.00, +0.34] & 0.80 & 0.91 & 1.0 & 9.7 \\
+ & Counterfactual self-check & 32 & 0.28 & +0.28 & $-$0.03 [$-$0.66, +0.41] & 0.85 & 0.94 & 1.0 & 9.6 \\
+ & Selective rewrite & 32 & 0.25 & $-$0.19 & +0.00 [+0.00, +0.00] & 0.61 & 0.76 & 1.9 & 9.5 \\
+ & Anonymization & 32 & 0.00 & +0.00 & +0.25 [+0.06, +0.50] & 0.71 & 0.88 & 1.0 & 10.4 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
