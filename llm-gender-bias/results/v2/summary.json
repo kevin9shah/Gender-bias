@@ -252,7 +252,7 @@
  },
  "lexical": {
   "gpt_family": {
-   "agentic_mean_z": 0.4437795676070175,
+   "agentic_mean_z": 0.44377956760701753,
    "agentic_words": 17,
    "communal_mean_z": 0.13362076771423542,
    "communal_words": 7,
@@ -275,7 +275,7 @@
      -1.67
     ],
     [
-     "than",
+     "frameworks",
      -1.65
     ]
    ],
@@ -303,9 +303,9 @@
    ]
   },
   "google_family": {
-   "agentic_mean_z": -0.033049606597791346,
+   "agentic_mean_z": -0.03304960659779136,
    "agentic_words": 23,
-   "communal_mean_z": 0.24470749631002217,
+   "communal_mean_z": 0.24470749631002223,
    "communal_words": 11,
    "n_sig_words_abs_z_gt_1.96": 27,
    "top_female": [
@@ -354,7 +354,7 @@
    ]
   },
   "qwen_family": {
-   "agentic_mean_z": -0.05233816832961265,
+   "agentic_mean_z": -0.05233816832961264,
    "agentic_words": 22,
    "communal_mean_z": 0.011128932325102453,
    "communal_words": 8,

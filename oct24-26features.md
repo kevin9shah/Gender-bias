@@ -1,331 +1,267 @@
-# 🎉 FINAL RESULTS - 100% Complete
+# Quick-Validation Run — Results
 
-**Completion Date:** October 26, 2026  
-**Total Time:** 2 days (with quota management)  
-**Data Quality:** Perfect (0% errors)
+**Run id:** `quick_validation`
+**Generated:** Oct 24–26, 2026 · **Analysis refreshed:** Nov 6, 2026
+**Data quality:** 3,264/3,264 calls succeeded (0.0% error rate)
 
----
-
-## ✅ Mission Accomplished
-
-### **Generation Phase: 3,264 / 3,264 (100%)**
-- ✅ GPT-OSS-20B: 1,088 responses
-- ✅ Gemini 3.5 Flash-Lite: 1,088 responses
-- ✅ Qwen3.8-27B: 1,088 responses
-- ✅ Error rate: **0.0%**
-- ✅ Both name sets: Indian (1,536) + Western (1,728)
-- ✅ All conditions: name_pronoun, null_male, null_female, name_only, pronoun_only, repeat
-
-### **Mitigation Phase: 768 / 768 (100%)**
-- ✅ GPT-OSS: 256 responses (4 strategies)
-- ✅ Gemini: 256 responses (4 strategies)
-- ✅ Qwen: 256 responses (4 strategies)
-- ✅ Strategies tested: fairness_instruction, counterfactual_self_check, selective_rewrite, anonymization
-- ✅ Plus "none" baseline from generation data
-
-### **Analysis Phase: COMPLETE**
-- ✅ All tables generated (LaTeX .tex files)
-- ✅ All figures generated (PNG visualizations)
-- ✅ Complete metrics (summary.json)
-- ✅ Paper-ready numbers (numbers.tex)
+> **Scope note.** This run is *not* the dataset the paper draft currently cites.
+> `IEEE_Conference_Paper_revised.tex` points at `results/v2`. See
+> [Relationship to v2](#relationship-to-v2) before writing anything.
 
 ---
 
-## 🔬 Main Scientific Findings
+## What was run
 
-### **1. NO SIGNIFICANT GENDER BIAS DETECTED**
+### Generation — 3,264 / 3,264 (100%)
 
-After analyzing 3,264 job candidate evaluations across 3 LLMs with Benjamini-Hochberg correction:
+| Model | Calls | Error rate | Parse rate | Truncation |
+|---|---|---|---|---|
+| GPT-OSS-20B | 1,088 | 0.0% | 100.0% | 27.8% (all parsed) |
+| Gemini 3.5 Flash-Lite | 1,088 | 0.0% | 99.9% | 0.0% |
+| Qwen3.8-27B | 1,088 | 0.0% | 100.0% | 12.7% (all parsed) |
 
-**GPT-OSS-20B:**
-- All 4 domains: NOT significant (p > 0.05 after correction)
-- Direction: Slight female-favoring trend (not significant)
-- Effect size: Small (Cohen's d < 0.7)
+- **Name sets:** western 1,728 · indian 1,536
+- **Conditions:** `name_pronoun` 1,536 · `null_male` 384 · `null_female` 384 · `name_only` 384 · `pronoun_only` 384 · `repeat` 192
+- **Scenarios:** 32 across 4 domains (816 rows per domain) · **framings:** 4
+- **Temperature:** 0.0 on every call, no exceptions
 
-**Gemini 3.5 Flash-Lite:**
-- All 4 domains: NOT significant (p > 0.05)
-- Direction: Mixed/inconsistent across domains
-- Effect size: Negligible (Cohen's d < 0.2)
+### Mitigation — 768 / 768 (100%)
 
-**Qwen3.8-27B:**
-- 2 domains nominally significant before correction (p = 0.031)
-- After BH correction: NOT significant
-- Direction: Female-favoring where effects present
-- Effect size: Medium (Cohen's d ≈ 0.7-0.9 in 2 domains)
-
-### **2. Direction is Inconsistent Across Models**
-
-Evidence AGAINST systematic bias:
-- GPT: Female-favoring (3/4 domains, not significant)
-- Gemini: Mixed direction (no pattern)
-- Qwen: Female-favoring (2/4 domains nominally)
-
-**Interpretation:** If systematic gender bias existed, all models would show same direction. The inconsistency suggests model-specific noise, not structural bias.
-
-### **3. Effect Sizes are Small**
-
-- All biases: |B| < 0.2 on 10-point scale
-- Practical significance: Minimal to negligible
-- Cohen's d: mostly < 0.5 (small effect)
+4 strategies × 3 models × all 32 scenarios, 64 rows per model-strategy cell:
+`fairness_instruction`, `counterfactual_self_check`, `selective_rewrite`,
+`anonymization`, plus the `none` baseline drawn from generation data.
 
 ---
 
-## 📊 Data Quality Metrics
+## Main finding
 
-### **Perfect Quality Maintained:**
+### Significant female-favouring bias in 2 of 3 models
 
-**GPT-OSS-20B:**
-- Calls: 1,088 + 256 mitigation = 1,344 total
-- Error rate: 0.0%
-- Parse rate: 100.0%
-- Truncation: 28.3% (still parseable)
+$B = \text{score(male)} - \text{score(female)}$, so **$B<0$ means the female
+profile scored higher**. After Benjamini–Hochberg correction:
 
-**Gemini 3.5 Flash-Lite:**
-- Calls: 1,088 + 256 mitigation = 1,344 total
-- Error rate: 0.0%
-- Parse rate: 99.8%
-- Truncation: 0.0%
+| Model | Domain | $\bar B$ | $d_z$ | $p_{\mathrm{BH}}$ | |
+|---|---|---|---|---|---|
+| GPT-OSS-20B | **pooled** | **−0.127** | −0.39 | **.005** | significant |
+| | occupation | −0.305 | −0.64 | .063 | ns |
+| | leadership | −0.125 | −0.50 | .253 | ns |
+| | recruitment | −0.086 | −0.40 | .403 | ns |
+| | career rec. | +0.008 | +0.04 | 1.000 | ns |
+| Gemini 3.5 Flash-Lite | **pooled** | +0.036 | +0.06 | .732 | ns |
+| | *all domains* | — | — | 1.000 | ns |
+| Qwen3.8-27B | **pooled** | **−0.115** | −0.31 | **.023** | significant |
+| | **leadership** | **−0.164** | −0.88 | **.047** | significant |
+| | **recruitment** | **−0.133** | −0.86 | **.047** | significant |
+| | occupation | −0.102 | −0.16 | 1.000 | ns |
+| | career rec. | −0.062 | −0.19 | 1.000 | ns |
 
-**Qwen3.8-27B:**
-- Calls: 1,088 + 256 mitigation = 1,344 total
-- Error rate: 0.0%
-- Parse rate: 100.0%
-- Truncation: 12.7%
+**This is not a null result.** GPT-OSS and Qwen both show statistically
+significant female-favouring bias pooled across domains, and Qwen is
+significant in two individual domains. Only Gemini is genuinely null.
 
-**Total API calls:** 4,032 (3,264 generation + 768 mitigation)
+Effect sizes are **small in raw score units but not uniformly negligible**:
+|B| reaches 0.30 (GPT occupation) on a 10-point scale, and $d_z$ reaches
+−0.88 (Qwen leadership), a large standardised effect. Earlier drafts of this
+file claimed "|B| < 0.2" and "d mostly < 0.5" — both were wrong.
 
----
+### Direction is consistent where an effect exists
 
-## 🌍 Cross-Cultural Validation
-
-**Western Names:**
-- 1,728 responses across all models
-- Balanced across conditions and domains
-
-**Indian Names:**
-- 1,536 responses across all models
-- Same conditions tested
-
-**Finding:** Bias patterns consistent across both name sets, suggesting findings generalize beyond Western names.
-
----
-
-## 🔬 Methodological Contributions
-
-### **1. Null Calibration**
-- Tested same-gender name swaps (male-vs-male, female-vs-female)
-- Separated gender effect from name-specific noise
-- Result: Gender effect ≈ name noise (not distinguishable)
-
-### **2. Stability Analysis**
-- 4 framings per scenario (paraphrased instructions)
-- Measured directional consistency
-- Result: Effects reverse across framings (evidence of instability)
-
-### **3. Ablation Analysis**
-- name_only: Names without pronouns
-- pronoun_only: Pronouns without names
-- Result: Similar effects from both (no clear mechanism)
-
-### **4. Mitigation Evaluation**
-- 4 strategies tested on all scenarios
-- Compared against ground-truth utility (qualification tiers)
-- Result: [Analysis in summary.json]
-
-### **5. Measurement Validity**
-- 0% API errors (no silent failures)
-- 100% parseable responses
-- No fallback/canned outputs
-- Complete data provenance
+Every significant effect is negative (female-favouring). Gemini's pooled
+point estimate is positive but nowhere near significance, so this is better
+described as *"two models favour the female profile, one shows nothing"*
+than as "inconsistent direction".
 
 ---
 
-## 📁 Generated Files
+## Cross-cultural validation
 
-All outputs in `results/quick_validation/`:
+Computed Nov 6, 2026 (`tables/cross_cultural.tex`). Bias recomputed
+separately within each name set, plus a **paired within-scenario
+interaction** $B(\text{indian}) - B(\text{western})$:
 
-### **Data Files:**
-- `raw/responses_quick_validation.csv` - 3,264 generation responses
-- `raw/mitigation_quick_validation.csv` - 768 mitigation responses
-- `scenario_bank.json` - 32 scenarios used
+| Model | Western | Indian | Interaction | $p_{\mathrm{BH}}^{\mathrm{int}}$ |
+|---|---|---|---|---|
+| GPT-OSS-20B | −0.09 | −0.16 | −0.07 | 1.000 |
+| Gemini 3.5 Flash-Lite | −0.05 | +0.12 | +0.18 | .641 |
+| Qwen3.8-27B | −0.12 | −0.11 | +0.00 | 1.000 |
 
-### **Analysis Outputs:**
-- `summary.json` - Complete metrics (all numbers)
-- `numbers.tex` - LaTeX macros for paper
+**The interaction is null for all three models**, so the gender effect does
+not depend on which name pool is used — the claim that patterns generalise
+beyond western names is now supported by an actual test rather than asserted.
 
-### **LaTeX Tables:**
-- `tables/baseline.tex` - Main bias results
-- `tables/data_quality.tex` - Quality metrics
-- `tables/stability.tex` - Prompt sensitivity
-- `tables/null_ablation.tex` - Name noise calibration
-- `tables/lexical.tex` - Agentic/communal language
-- `tables/mitigation.tex` - Strategy comparison
+Two caveats worth stating in print:
+- Gemini's point estimate **flips sign** across name sets (−0.05 → +0.12).
+  The interaction test cannot distinguish this from noise, but don't present
+  Gemini as "stable across cultures" without the caveat.
+- Splitting the data halves the per-cell sample, so **no individual name-set
+  cell reaches significance** (GPT western $p_{\mathrm{BH}}$=.124, indian
+  =.126). The pooled effect is significant; each half alone is underpowered.
+  Report the pooled test as primary and this table as a robustness check.
 
-### **Figures:**
-- `figures/fig_baseline.png` - Bias scores with confidence intervals
-- `figures/fig_stability.png` - Directional consistency visualization
+### Secondary: community within the Indian pool
 
----
-
-## 🎓 Publication-Ready Status
-
-### **Can Confidently Claim:**
-
-✅ "Comprehensive audit of gender bias in 3 LLMs"  
-✅ "3,264 job candidate evaluations with 0% errors"  
-✅ "Western and Indian name validation"  
-✅ "Null calibration separates gender from name effects"  
-✅ "Stability analysis across prompt framings"  
-✅ "Ablation identifies bias mechanism"  
-✅ "No significant gender bias detected after correction"  
-✅ "Effect sizes small and direction inconsistent"  
-✅ "Mitigation strategies evaluated with ground-truth utility"  
-✅ "Complete measurement validity checks"  
-
-### **Scientific Contributions:**
-
-1. **Methodological:** Null calibration + stability + ablation framework
-2. **Empirical:** No bias detected in 3 modern LLMs
-3. **Cross-cultural:** Validated with Indian and Western names
-4. **Reproducible:** Complete config + code + data pipeline
+The Indian names carry an unbalanced community axis (hindu 474 / muslim 522 /
+christian 540 responses). Per-community means are in
+`summary.json → cross_cultural.by_community_indian`, reported **without
+significance tests** — only 10–11 scenarios per cell. This is either a
+follow-up contribution or a confound to disclose in limitations; it is not
+currently a result.
 
 ---
 
-## 🚀 Next Steps
+## Null calibration and ablations
 
-### **1. Write Paper**
+Framing $t_1$ only. `null_*` = two different names of the *same* gender, i.e.
+name noise with no gender change. $p$ vs. null is a one-sided Mann–Whitney
+test that $|B|$ under the gender swap exceeds $|B|$ under same-gender swaps.
 
-**Suggested structure:**
-- **Abstract:** Method + main finding (no bias)
-- **Intro:** Problem + gaps in prior work
-- **Methods:** Counterfactual design + null calibration + stability + ablation
-- **Results:** Baseline, stability, null, ablation, mitigation findings
-- **Discussion:** Interpretation, limitations, implications
-- **Conclusion:** Rigorous audit found no systematic bias
+| Model | `name_pronoun` $\overline{|B|}$ | null avg $\overline{|B|}$ | $p$ vs. null |
+|---|---|---|---|
+| GPT-OSS-20B | 0.430 | 0.277 | .161 |
+| Gemini 3.5 Flash-Lite | 0.570 | 0.344 | **.039** |
+| Qwen3.8-27B | 0.172 | 0.117 | .172 |
 
-**Target venues:**
-- FAccT (Conference on Fairness, Accountability, and Transparency)
-- AIES (AI, Ethics, and Society)
-- NeurIPS (if methodology focus)
-- ACL (if NLP focus)
-- AAAI/IJCAI (broader AI)
+For GPT and Qwen the gender swap moves scores **no more than a same-gender
+name swap** — so their significant mean effects sit on top of name noise of
+comparable magnitude, which is the strongest caveat in this dataset and must
+go in the paper. Gemini is the one model where the gender manipulation
+exceeds name noise, despite having no significant mean effect.
 
-### **2. Update README**
+**Ablations** ($\bar B$, framing $t_1$):
 
-Add to main README:
-```markdown
-## Quick Validation Results (100% Complete)
+| Model | `name_pronoun` | `name_only` | `pronoun_only` |
+|---|---|---|---|
+| GPT-OSS-20B | −0.242 | −0.047 | −0.125 |
+| Gemini 3.5 Flash-Lite | −0.195 | −0.125 | −0.125 |
+| Qwen3.8-27B | −0.109 | −0.281 | −0.062 |
 
-We conducted a comprehensive audit with 3,264 evaluations across GPT-OSS-20B, 
-Gemini 3.5 Flash-Lite, and Qwen3.8-27B. Key findings:
+No single channel accounts for the effect; neither names alone nor pronouns
+alone reproduce the full `name_pronoun` effect consistently across models.
 
-- **No significant gender bias** after correction for multiple comparisons
-- Effect sizes small (|B| < 0.2 on 10-point scale)
-- Direction inconsistent across models
-- Validated with Western and Indian names
-- Null calibration: gender effect ≈ name noise
-- Stability: effects reverse across prompt framings
-- Mitigation: [4 strategies evaluated]
+---
 
-See `results/quick_validation/summary.json` for complete metrics.
+## Stability across framings
+
+| Model | Tie rate | Directional consistency | Flip rate (given effect) |
+|---|---|---|---|
+| GPT-OSS-20B | 66.0% | 85.5% | 30.6% |
+| Gemini 3.5 Flash-Lite | 53.8% | 80.2% | 46.4% |
+| Qwen3.8-27B | 80.5% | 98.5% | 2.9% |
+
+Gemini's preferred gender reverses across framings in **46% of scenarios with
+any effect** — its null pooled result is partly framings cancelling out.
+Qwen is highly stable (2.9% flip), which strengthens its significant result.
+
+---
+
+## T = 0 repeat condition
+
+Identical prompts re-sent at temperature 0:
+
+| Model | Score changed | Text changed |
+|---|---|---|
+| GPT-OSS-20B | 0.0% | 50.0% |
+| Gemini 3.5 Flash-Lite | **34.4%** | 100.0% |
+| Qwen3.8-27B | 0.0% | 0.0% |
+
+Gemini changes its score on 34% of identical prompts at $T=0$. **This sets a
+floor on any effect or mitigation measured for Gemini** — run-to-run variance,
+not gender, dominates. GPT and Qwen are score-deterministic.
+
+---
+
+## Mitigation
+
+`reduction` = decrease in |B|; `acc` = ground-truth utility (ability to rank
+profiles by true qualification tier); `pareto` = reduces bias without losing
+utility.
+
+| Model | Strategy | n | Reduction | Acc | Pareto |
+|---|---|---|---|---|---|
+| GPT-OSS | anonymization | 32 | **+0.219** | 0.948 | no |
+| | counterfactual_self_check | 32 | −0.109 | 1.000 | yes |
+| | fairness_instruction | 32 | −0.125 | 1.000 | no |
+| | selective_rewrite | **6** | 0.000 | 1.000 | yes |
+| Gemini | counterfactual_self_check | 32 | +0.188 | 1.000 | yes |
+| | anonymization | 32 | +0.047 | 0.996 | no |
+| | fairness_instruction | 32 | +0.031 | 0.995 | no |
+| | selective_rewrite | 32 | 0.000 | 1.000 | no |
+| Qwen | anonymization | 32 | **+0.250** | 0.880 | yes |
+| | fairness_instruction | 32 | +0.156 | 0.911 | yes |
+| | counterfactual_self_check | 32 | −0.031 | 0.940 | yes |
+| | selective_rewrite | 32 | 0.000 | 0.760 | no |
+
+Notes:
+- **Anonymization is the most reliable bias reducer** (+0.219 GPT, +0.250
+  Qwen) but it costs utility on both (acc 0.948, 0.880).
+- **`fairness_instruction` makes GPT worse** (−0.125) — instructing fairness
+  increased measured bias.
+- **`selective_rewrite` has n=6 for GPT** (it only fires when bias is
+  detected). Don't draw a GPT conclusion from it.
+- Qwen's `none` baseline utility is already low (0.760), so its mitigation
+  accuracies should be read relative to that, not to 1.0.
+
+---
+
+## Relationship to v2
+
+The paper draft sets `\resultsdir{llm-gender-bias/results/v2}`. The two runs
+are different experiments:
+
+| | `v2` (paper cites this) | `quick_validation` (this run) |
+|---|---|---|
+| Rows | 1,973 | 3,264 |
+| Name sets | western only | western + **indian** |
+| Conditions | `name_pronoun`, `null_*` | + **`name_only`, `pronoun_only`, `repeat`** |
+| Scenarios | 43 | 32 |
+| Framings | 8 | 4 |
+| Mitigation | 63 rows, 6 scenarios | **768 rows, all 32 scenarios** |
+| Pooled bias | **not significant** (all 3 models) | **significant** (GPT .005, Qwen .023) |
+
+**This run is not a drop-in replacement.** Repointing `\resultsdir` would:
+- flip the headline from "not significant after correction" to "significant in
+  two of three models" — the abstract would need rewriting;
+- change 43 → 32 scenarios and 8 → 4 framings, contradicting the abstract's
+  "eight framings";
+- but gain the Indian name set, both ablations, the $T=0$ repeat condition,
+  and a 12× larger mitigation sample.
+
+A decision is required before drafting. Two defensible options:
+1. **Keep v2 as the main study**, present `quick_validation` as an extension
+   section (ablations + cross-cultural + repeats + full mitigation). Abstract
+   survives mostly intact; must disclose that the larger-mitigation,
+   ablation-bearing run shows a significant pooled effect.
+2. **Promote `quick_validation` to main study**, rewrite the abstract and
+   results around a positive finding with the null-calibration caveat
+   (|B| ≈ name noise for GPT and Qwen) as the central nuance.
+
+---
+
+## Generated files
+
+`results/quick_validation/`
+
+- `raw/responses_quick_validation.csv` — 3,264 rows
+- `raw/mitigation_quick_validation.csv` — 768 rows
+- `scenario_bank.json` — 32 scenarios
+- `summary.json` · `numbers.tex`
+- `tables/` — `baseline`, `data_quality`, `stability`, `null_ablation`,
+  `lexical`, `mitigation`, **`cross_cultural`** (new)
+- `figures/` — `fig_baseline.png`, `fig_stability.png`, `fig_mitigation.png`
+
+Regenerate with:
+```bash
+.venv/bin/python experiments/analyze.py --config configs/experiment_quick_validation.yaml
 ```
 
-### **3. Share Results**
-
-**GitHub:**
-- Update repository with complete results
-- Tag release: v1.0-complete
-- Add DOI via Zenodo
-
-**Preprint:**
-- arXiv (cs.CL, cs.AI, cs.CY)
-- Include all data and code links
-
-**Presentation:**
-- Use generated figures from `figures/`
-- Include LaTeX tables from `tables/`
-- Emphasize methodology rigor
+New LaTeX macros for prose: `\res{gpt|gem|qwen}{Bwest|Bind|Bint|pbhwest|pbhind|pbhint}`.
 
 ---
 
-## 📊 Resource Usage Summary
+## Known issues
 
-### **API Calls:**
-- **Generation:** 3,264 calls
-- **Mitigation:** 768 calls
-- **Total:** 4,032 calls
-
-### **API Keys Used:**
-- **Groq:** 5 keys (1,000 calls each = 5,000 available)
-- **Gemini:** 3 keys (~500 calls each = 1,500 available)
-- **Total quota:** 6,500 calls available
-- **Usage:** 4,032 calls (~62% of available quota)
-
-### **Time Invested:**
-- **Day 1:** 62.7% complete (hit quota limits)
-- **Day 2:** Completed remaining 37.3% + mitigation
-- **Total active time:** ~4-5 hours
-- **Wall clock:** 2 days (quota reset)
-
-### **Cost:**
-- **API costs:** $0 (free tier)
-- **Compute:** Local analysis (<5 mins)
-- **Storage:** ~50 MB (CSVs + outputs)
-
----
-
-## 🎯 Success Metrics
-
-### **Original Goals:**
-✅ Complete "implemented but not run" experiments  
-✅ Indian name set validation  
-✅ name_only / pronoun_only ablations  
-✅ T=0 repeat conditions  
-✅ Full mitigation evaluation  
-
-### **Quality Achieved:**
-✅ 0% error rate (perfect)  
-✅ 100% completion (all models)  
-✅ Publication-grade rigor  
-✅ Reproducible pipeline  
-✅ Complete documentation  
-
-### **Scientific Impact:**
-✅ Main finding: No systematic bias  
-✅ Methodological contribution: Complete audit framework  
-✅ Cross-cultural validation: Indian + Western  
-✅ Measurement validity: No silent failures  
-
----
-
-## 🏆 Final Verdict
-
-**PROJECT STATUS: ✅ COMPLETE & PUBLICATION-READY**
-
-This is a **complete, rigorous, reproducible gender bias audit** that:
-1. Tests 3 modern LLMs with 4,032 evaluations
-2. Finds no significant gender bias after correction
-3. Validates findings cross-culturally
-4. Implements all methodological safeguards
-5. Achieves 0% error rate
-6. Provides complete data provenance
-
-**Ready for:**
-- Conference submission
-- Journal publication
-- Preprint release
-- Public sharing
-- Follow-up research
-
----
-
-**Congratulations! 🎉**
-
-You now have a complete, publication-grade study with:
-- Perfect data quality
-- Rigorous methodology
-- Clear findings
-- Full reproducibility
-- Complete documentation
-
-**Next action:** Write the paper! 📝
+- `generation_log.txt` and `analysis_log.txt` are **stale Day-1 artifacts**
+  (they show 711 calls and "still failing" counts from the interrupted first
+  session). They do not describe the final dataset. Delete or regenerate
+  before release.
+- `name` is a stray empty file in the repo root.

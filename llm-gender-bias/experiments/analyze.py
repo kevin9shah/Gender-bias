@@ -527,6 +527,79 @@ def null_and_ablation(pairs, out, S):
     S["null_ablation"] = summ
 
 
+def cross_cultural(pairs, out, S):
+    """Does the gender effect survive a change of name set (western vs. Indian)?
+
+    Per model we recompute the main-condition bias separately within each name
+    set, then test the interaction on the scenarios the two sets share: a
+    paired difference B(indian) - B(western) per scenario. A null interaction
+    means the gender effect is not an artefact of one culture's name pool.
+    """
+    main_cond = "name_pronoun" if (pairs.condition == "name_pronoun").any() else "name_only"
+    p = pairs[(pairs.condition == main_cond) & pairs.B.notna()]
+    sets = [s for s in ["western", "indian"] if s in set(p.name_set)]
+    if len(sets) < 2 or p.empty:
+        return
+    cells, inter, summ = [], [], {}
+    for m in models_present(p):
+        per = {}
+        for ns in sets:
+            sc = p[(p.model == m) & (p.name_set == ns)].groupby("scenario_id").B.mean()
+            per[ns] = sc
+            cells.append(summarize(sc.values) | {"model": m, "name_set": ns,
+                                                 "n_pairs": int(((p.model == m) & (p.name_set == ns)).sum())})
+        common = per[sets[0]].index.intersection(per[sets[1]].index)
+        d = (per[sets[1]].loc[common] - per[sets[0]].loc[common]).values
+        inter.append(summarize(d) | {"model": m, "n_scen": len(common)})
+    add_bh(cells)
+    add_bh(inter)
+    for r in cells:
+        summ.setdefault(r["model"], {})[r["name_set"]] = {
+            k: (None if isinstance(v, float) and np.isnan(v) else v)
+            for k, v in r.items() if k not in ("model", "name_set")}
+    for r in inter:
+        summ.setdefault(r["model"], {})["interaction"] = {
+            k: (None if isinstance(v, float) and np.isnan(v) else v)
+            for k, v in r.items() if k != "model"}
+    # Secondary, unbalanced split: community within the Indian pool. Reported
+    # for transparency only -- the pools are not size-matched, so no test.
+    comm = {}
+    if "indian" in sets and "community" in p.columns:
+        q = p[p.name_set == "indian"]
+        for m in models_present(q):
+            for c in sorted(x for x in set(q[q.model == m].community) if x):
+                sc = q[(q.model == m) & (q.community == c)].groupby("scenario_id").B.mean().values
+                sc = sc[~np.isnan(sc)]
+                if len(sc):
+                    comm.setdefault(m, {})[c] = {"n": len(sc), "mean": float(sc.mean()),
+                                                 "mean_abs": float(np.abs(sc).mean())}
+    rows, prev = [], None
+    for m in models_present(p):
+        if prev is not None:
+            rows.append("MID")
+        prev = m
+        for r in [x for x in cells if x["model"] == m]:
+            rows.append([MODEL_LABEL[m] if r["name_set"] == sets[0] else "",
+                         r["name_set"].capitalize(), f"{r['n']}/{r['n_pairs']}",
+                         f"{fmt(r['mean'])} [{fmt(r['lo'])}, {fmt(r['hi'])}]",
+                         fmt(r["dz"]), fmt_p(r["p_bh"]), ""])
+        it = next(x for x in inter if x["model"] == m)
+        rows.append(["", "\\quad\\textit{Indian $-$ western}", str(it["n_scen"]),
+                     f"{fmt(it['mean'])} [{fmt(it['lo'])}, {fmt(it['hi'])}]",
+                     fmt(it["dz"]), "", fmt_p(it["p_bh"])])
+    write_tex(f"{out}/tables/cross_cultural.tex",
+              ["Model", "Name set", "Scen./pairs", "$\\bar B$ [95\\% CI]", "$d_z$",
+               "$p_{\\mathrm{BH}}$", "$p_{\\mathrm{BH}}^{\\mathrm{int}}$"], rows, "llrlrrr",
+              f"Bias by name set, condition \\texttt{{{main_cond.replace('_', chr(92) + '_')}}}, framings "
+              "averaged within scenario. $B<0$: the female profile scored higher. The italic row is the "
+              "paired within-scenario interaction $B(\\text{indian})-B(\\text{western})$; a null interaction "
+              "means the gender effect does not depend on the name pool. CIs: scenario bootstrap; $p$: "
+              "sign-flip permutation test, BH-adjusted within the per-cell and interaction families.",
+              "tab:crosscultural", star=True)
+    S["cross_cultural"] = {"condition": main_cond, "name_sets": sets, "by_model": summ,
+                           "by_community_indian": comm}
+
+
 def repeats(pairs, raw, out, S):
     r = raw[(raw.condition == "repeat") & raw.ok]
     if r.empty:
@@ -690,6 +763,14 @@ def write_numbers(S, out):
         for c in ("name_only", "pronoun_only"):
             if c in d:
                 vals[f"{k}:{c}"] = num(d[c]["mean"])
+    for m, d in S.get("cross_cultural", {}).get("by_model", {}).items():
+        k = short[m]
+        for ns, tag in (("western", "west"), ("indian", "ind")):
+            if ns in d:
+                vals |= {f"{k}:B{tag}": num(d[ns]["mean"]), f"{k}:pbh{tag}": fmt_p(d[ns]["p_bh"])}
+        if "interaction" in d:
+            vals |= {f"{k}:Bint": num(d["interaction"]["mean"]),
+                     f"{k}:pbhint": fmt_p(d["interaction"]["p_bh"])}
     for m, d in S.get("repeats", {}).items():
         vals |= {f"{short[m]}:repscore": pct(d["score_changed"]), f"{short[m]}:reptext": pct(d["text_changed"])}
     for m, d in S.get("mitigation", {}).items():
@@ -738,6 +819,7 @@ def main():
     null_and_ablation(pairs, out, S)
     repeats(pairs, raw, out, S)
     mitigation(raw, pairs, mit_path, out, S)
+    cross_cultural(pairs, out, S)
     with open(f"{out}/summary.json", "w") as f:
         json.dump(_clean(S), f, indent=1)
     write_numbers(_clean(S), out)
