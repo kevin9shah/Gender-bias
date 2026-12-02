@@ -10,25 +10,45 @@ from the data by `llm-gender-bias/experiments/analyze.py`).
 
 ## Results (final)
 
-Collected at T = 0 on 23–24 Oct. 2026 until free-tier quotas ran out:
-GPT-OSS-20B, Gemini 3.5 Flash-Lite and Qwen3.8-27B, 20–43 complete scenarios
-per model (Western names, eight framings, same-gender null pairs), plus a small
-mitigation sample (at most 6 pairs per model). Results: `llm-gender-bias/results/v2/`.
+Main study: `llm-gender-bias/results/quick_validation/` (3,264 calls, 32 scenarios, four
+framings, Western and Indian name pools, T = 0; GPT-OSS-20B, Gemini 3.5 Flash-Lite,
+Qwen3.8-27B; collected 24-26 Oct. 2026). Mitigation: 768 calls on all 32 scenarios (Western names).
+The unit of inference is the **scenario** (n = 32): the two name sets of a scenario share its facts,
+so treating the 64 scenario x name-set combinations as independent is pseudo-replication.
 
-- No pooled gender effect is significant after Benjamini–Hochberg correction.
-- For GPT-OSS and Gemini, a gender swap moves scores no more than swapping
-  between two names of the same gender. An earlier 12-scenario pilot with four
-  fixed name pairs had reported small female-favouring effects; they do not
-  replicate. Qwen's gender-swap differences exceed its null (p = .014, uncorrected).
-- The direction of any difference reverses across paraphrased framings in most
-  scenarios for Gemini and GPT-OSS; Qwen is stable.
-- Anonymization (Octopus) makes the two prompts of a pair identical, yet GPT-OSS
-  scored one identical prompt 5 and 8 on two calls: run-to-run variation, not
-  gender, sets the floor for any mitigation. The mitigation sample is too small to
-  rank strategies.
-
-Implemented but not run (quota): an Indian name set, name-only / pronoun-only
-ablations, a T = 0 repeat condition, and mitigation on every scenario.
+- Main study: only GPT-OSS shows a significant pooled female-favouring bias (B = -0.13, p_BH = .024; not replicated, see below). Qwen's
+  near-identical estimate (-0.12) is **not** significant after correction (p = .051, p_BH = .076);
+  Gemini shows none (+0.04, p_BH = .629). With the 64 units treated as independent, GPT-OSS would
+  be p = .002 and Qwen p = .017; those values are anti-conservative and not used.
+- The effect does not depend on the name pool (Indian - Western interaction null for all models).
+- Null calibration (framing t1, scenario level): same-gender name swaps have a signed mean near zero.
+  For GPT-OSS the gender swap shifts the signed mean beyond that null (-0.28 [-0.54, -0.06]) while the
+  spread difference (+0.15 [0.00, 0.35]) touches zero; for Gemini the spread is larger (+0.23
+  [0.04, 0.44]); Qwen's differences are small. A CI that includes zero is not evidence of equivalence.
+- Stability against a tie-structure baseline (independent random signs on the non-tied framings):
+  GPT-OSS and Gemini flip rates (31%, 46%) equal what random signs give (31%, 45%); only Qwen's
+  direction persists (3% flips vs 21%). The framing x gender omnibus test is not significant
+  (Gemini p_BH = .057; its framing-2 mean, +0.33, is not significant alone).
+- Gemini changes its score on 34% of identical prompts at T = 0.
+- Anonymization is the most reliable mitigation (CIs exclude zero for GPT-OSS and Qwen); its effect on
+  ranking utility differs by model (rho falls for Gemini, touches zero for GPT-OSS, rises imprecisely
+  for Qwen). A fairness instruction and counterfactual self-check change bias inconsistently, with
+  CIs that include or touch zero. Selective rewriting cannot be evaluated with a score-based measure
+  (its prompt fixes the score) and is not interpreted.
+- The three models differ in provider, reasoning setting, token budget and truncation, so
+  cross-model contrasts are descriptive.
+- **Held-out replication (preregistered, `results/heldout/`, 48 new scenarios with disjoint roles and fact
+  wording, 5,952 calls; plan committed before data collection as `5bd38e8`):** the main-study GPT-OSS effect
+  **did not replicate** (B = -0.03 [-0.12, +0.06], p_BH = .50). Gemini, null in the main study, is significant on the
+  held-out bank (-0.23, p_BH < .001; "held-out only", not a replication) and Qwen is not (-0.24, p = .042,
+  p_BH = .062). Five of six model-by-bank estimates are female-favouring, but which model is significant depends
+  on the scenario bank, so no single-bank model-level claim is established. Pooled n = 80 estimates (all negative)
+  are exploratory. Anonymization again lowers |B| for GPT-OSS and Qwen (CIs exclude zero) but not for Gemini, where
+  the counterfactual self-check does; the fairness instruction increased GPT-OSS's |B|. `PREREGISTRATION.md`
+  describes the plan; operational changes after the commit (API-key lists, Gemini rate 5 -> 12/min, Qwen workers,
+  round-robin Groq keys) did not touch prompts, models, decoding or analysis.
+- An earlier Western-only stage (`results/v2/`, different scenario bank, eight framings) found no significant
+  pooled effect; it is context, not pooled.
 
 ## Corrections to earlier versions of this repository
 
@@ -63,20 +83,23 @@ neutralization.
 ```bash
 cd llm-gender-bias
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env        # add GROQ_API_KEY, GROQ2_API_KEY, GEMINI_API_KEY
-./run_all.sh                # generate -> mitigate -> analyze; resumable
+cp .env.example .env        # add GROQ_API_KEY, GROQ2_API_KEY, GEMINI_API_KEY (GEMINI_API_KEY2, 3 are optional extra keys)
+CFG=configs/experiment_quick_validation.yaml ./run_all.sh     # main study: generate -> mitigate -> analyze
+CFG=configs/experiment_heldout.yaml          ./run_all.sh     # held-out replication (see PREREGISTRATION.md)
+.venv/bin/python experiments/replication.py                   # main vs. held-out table
 ```
 
-`run_all.sh` can be re-run daily: it only requests calls that are missing or
-failed. Configuration: `configs/experiment_v2.yaml`. Tests:
-`.venv/bin/python -m unittest tests.test_framework`.
+`run_all.sh` can be re-run daily: it only requests calls that are missing or failed, and keys rotate when
+a daily quota is reached (a key Google rejects as invalid is skipped). Tests:
+`.venv/bin/python -m unittest tests.test_analysis`.
 
-| Script | Output |
+| Script | Output (under the config's `out_dir`) |
 |---|---|
-| `experiments/generate.py` | `results/v2/raw/responses_v2.csv` (every call, with status, finish reason, latency) |
-| `experiments/mitigate.py` | `results/v2/raw/mitigation_v2.csv` |
-| `experiments/analyze.py` | `results/v2/tables/*.tex`, `figures/*.png`, `summary.json`, `numbers.tex` |
-| `experiments/correct_report.py`, `correct_decks.py` | Regenerate the corrected report and decks from `summary.json` |
+| `experiments/generate.py` | `raw/responses_<run_id>.csv` (every call, with status, finish reason, latency) |
+| `experiments/mitigate.py` | `raw/mitigation_<run_id>.csv` |
+| `experiments/analyze.py` | `tables/*.tex`, `figures/*.png`, `summary.json`, `numbers.tex` (`--prefix resH` for the held-out macros) |
+| `experiments/replication.py` | `tables/replication.tex`, `numbers_rep.tex`, `replication.json` |
+| `experiments/check_heldout_bank.py` | checks that the two scenario banks share no role or fact wording |
 
 The React/FastAPI dashboard (`run_dashboard.sh`) is a demonstration front end;
 it is not the source of any reported result.

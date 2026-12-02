@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Replication of the pooled decision bias on the held-out bank (disjoint roles and fact wording). Scenario is the unit; $p$: sign-flip test, BH over the three models within each column. \emph{Replication}: \emph{replicated} = $\bar B<0$ with $p_{\mathrm{BH}}<.05$ in both banks; \emph{not replicated} = significant in the main study only; \emph{held-out only} = the preregistered held-out rule is met but the main study had no significant effect. The pooled and difference columns are exploratory.}
+\label{tab:replication}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrlrrr}
+\toprule
+Model & Main ($n=32$) $\bar B$ [95\% CI] & $p_{\mathrm{BH}}$ & Held-out ($n=48$) $\bar B$ [95\% CI] & $p_{\mathrm{BH}}$ & Replication & Pooled ($n=80$) $\bar B$ [95\% CI] & $p_{\mathrm{BH}}$ & Held-out $-$ main [95\% CI] \\
+\midrule
+GPT-OSS-20B & $-$0.13 [$-0.22$, $-0.04$] & .024 & $-$0.03 [$-0.12$, ${+}0.06$] & .502 & not replicated & $-$0.07 [$-0.13$, $0.00$] & .034 & +0.09 [$-0.03$, ${+}0.23$] \\
+Gemini 3.5 Flash-Lite & +0.04 [$-0.09$, ${+}0.18$] & .629 & $-$0.23 [$-0.36$, $-0.11$] & $<$.001 & held-out only & $-$0.12 [$-0.22$, $-0.03$] & .021 & $-$0.26 [$-0.45$, $-0.08$] \\
+Qwen3.8-27B & $-$0.12 [$-0.22$, $-0.01$] & .076 & $-$0.24 [$-0.50$, $-0.03$] & .062 & neither significant & $-$0.19 [$-0.34$, $-0.06$] & .016 & $-$0.12 [$-0.40$, ${+}0.11$] \\
+\bottomrule
+\end{tabular}}
+\end{table*}

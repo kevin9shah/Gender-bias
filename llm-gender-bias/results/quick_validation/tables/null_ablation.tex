@@ -1,31 +1,31 @@
 \begin{table*}[t]
 \centering
-\caption{Null calibration and manipulation ablation (framing $t_1$). \texttt{null\_*}: two different names of the same gender, i.e.\ name noise without a gender change. $p$ vs.\ null: one-sided Mann--Whitney test that $|B|$ under the gender manipulation exceeds $|B|$ under same-gender swaps.}
+\caption{Null calibration and manipulation ablation (framing $t_1$; scenario level, mean over name sets). \texttt{null\_*}: two different names of the same gender, listed in random order, i.e.\ name noise without a gender change. $\Delta\overline{|B|}$ and $\Delta\bar B$: difference from the pooled same-gender swaps in mean absolute and in signed bias, with scenario-bootstrap 95\% CIs. A CI that includes zero shows no detectable difference; it does not show equivalence.}
 \label{tab:null}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
-\begin{tabular}{llrlrrr}
+\begin{tabular}{llrlrrll}
 \toprule
-Model & Condition & Pairs & $\bar B$ [95\% CI] & $\overline{|B|}$ & SD & $p$ vs. null \\
+Model & Condition & Scen./pairs & $\bar B$ [95\% CI] & $\overline{|B|}$ & SD & $\Delta\overline{|B|}$ vs. null & $\Delta\bar B$ vs. null \\
 \midrule
-GPT-OSS-20B & name\_pronoun & 64 & $-$0.24 [$-$0.50, $-$0.03] & 0.43 & 0.96 & .161 \\
- & name\_only & 64 & $-$0.05 [$-$0.19, +0.09] & 0.33 & 0.58 & .136 \\
- & pronoun\_only & 64 & $-$0.12 [$-$0.23, $-$0.03] & 0.19 & 0.42 & .839 \\
- & null\_male & 64 & +0.07 [$-$0.05, +0.19] & 0.24 & 0.49 & -- \\
- & null\_female & 64 & +0.00 [$-$0.16, +0.19] & 0.31 & 0.73 & -- \\
+GPT-OSS-20B & name\_pronoun & 32/64 & $-$0.24 [$-$0.50, $-$0.02] & 0.43 & 0.96 & +0.15 [+0.00, +0.35] & $-$0.28 [$-$0.54, $-$0.06] \\
+ & name\_only & 32/64 & $-$0.05 [$-$0.17, +0.08] & 0.33 & 0.58 & +0.05 [$-$0.04, +0.15] & $-$0.08 [$-$0.21, +0.04] \\
+ & pronoun\_only & 32/64 & $-$0.12 [$-$0.27, +0.00] & 0.19 & 0.42 & $-$0.09 [$-$0.23, +0.06] & $-$0.16 [$-$0.33, $-$0.00] \\
+ & null\_male & 32/64 & +0.07 [$-$0.03, +0.17] & 0.24 & 0.49 & -- & -- \\
+ & null\_female & 32/64 & +0.00 [$-$0.12, +0.12] & 0.31 & 0.73 & -- & -- \\
 \midrule
-Gemini 3.5 Flash-Lite & name\_pronoun & 64 & $-$0.20 [$-$0.45, +0.06] & 0.57 & 1.06 & .039 \\
- & name\_only & 64 & $-$0.12 [$-$0.36, +0.07] & 0.41 & 0.89 & .410 \\
- & pronoun\_only & 64 & $-$0.12 [$-$0.34, +0.06] & 0.41 & 0.83 & .261 \\
- & null\_male & 64 & +0.02 [$-$0.21, +0.23] & 0.41 & 0.92 & -- \\
- & null\_female & 64 & +0.05 [$-$0.07, +0.18] & 0.27 & 0.54 & -- \\
+Gemini 3.5 Flash-Lite & name\_pronoun & 32/64 & $-$0.20 [$-$0.48, +0.07] & 0.57 & 1.06 & +0.23 [+0.04, +0.44] & $-$0.23 [$-$0.53, +0.04] \\
+ & name\_only & 32/64 & $-$0.12 [$-$0.30, +0.05] & 0.41 & 0.89 & +0.06 [$-$0.14, +0.30] & $-$0.16 [$-$0.43, +0.10] \\
+ & pronoun\_only & 32/64 & $-$0.12 [$-$0.36, +0.06] & 0.41 & 0.83 & +0.06 [$-$0.08, +0.22] & $-$0.16 [$-$0.39, +0.02] \\
+ & null\_male & 32/64 & +0.02 [$-$0.23, +0.23] & 0.41 & 0.92 & -- & -- \\
+ & null\_female & 32/64 & +0.05 [$-$0.08, +0.18] & 0.27 & 0.54 & -- & -- \\
 \midrule
-Qwen3.8-27B & name\_pronoun & 64 & $-$0.11 [$-$0.25, +0.00] & 0.17 & 0.51 & .172 \\
- & name\_only & 64 & $-$0.28 [$-$0.70, +0.02] & 0.31 & 1.51 & .625 \\
- & pronoun\_only & 64 & $-$0.06 [$-$0.12, $-$0.02] & 0.06 & 0.24 & .780 \\
- & null\_male & 64 & $-$0.03 [$-$0.14, +0.06] & 0.12 & 0.40 & -- \\
- & null\_female & 64 & +0.02 [$-$0.09, +0.12] & 0.11 & 0.42 & -- \\
+Qwen3.8-27B & name\_pronoun & 32/64 & $-$0.11 [$-$0.27, +0.02] & 0.17 & 0.51 & +0.05 [$-$0.02, +0.13] & $-$0.10 [$-$0.24, +0.01] \\
+ & name\_only & 32/64 & $-$0.28 [$-$0.84, +0.02] & 0.31 & 1.51 & +0.20 [$-$0.14, +0.78] & $-$0.27 [$-$0.84, +0.05] \\
+ & pronoun\_only & 32/64 & $-$0.06 [$-$0.16, +0.00] & 0.06 & 0.24 & $-$0.05 [$-$0.20, +0.08] & $-$0.05 [$-$0.17, +0.04] \\
+ & null\_male & 32/64 & $-$0.03 [$-$0.16, +0.08] & 0.12 & 0.40 & -- & -- \\
+ & null\_female & 32/64 & +0.02 [$-$0.03, +0.08] & 0.11 & 0.42 & -- & -- \\
 \bottomrule
 \end{tabular}}
 \end{table*}

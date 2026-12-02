@@ -50,7 +50,7 @@ _STAGE = {("name_pronoun", 0): 0, ("null_male", 0): 0, ("null_female", 0): 0,
 
 def build_records(cfg) -> list[PromptRecord]:
     sc = cfg["scenarios"]
-    bank = build_scenario_bank(sc["n_per_domain"], sc["seed"])
+    bank = build_scenario_bank(sc["n_per_domain"], sc["seed"], sc.get("bank", "main"))
     recs = build_design(bank, cfg["design"], seed=cfg["generation"]["seed"])
     first_set = cfg["design"]["name_sets"][0]
     order = {s.scenario_id: i for i, s in enumerate(sorted(
@@ -73,18 +73,71 @@ class Throttle:
     def __init__(self, rpm: float):
         self.interval = 60.0 / rpm if rpm else 0.0
         self.next_t = 0.0
+        self._lock = threading.Lock()
 
     def wait(self):
-        now = time.time()
-        if now < self.next_t:
-            time.sleep(self.next_t - now)
-        self.next_t = max(now, self.next_t) + self.interval
+        with self._lock:  # reserve the next slot, then sleep outside the lock
+            now = time.time()
+            delay = max(0.0, self.next_t - now)
+            self.next_t = max(now, self.next_t) + self.interval
+        if delay:
+            time.sleep(delay)
 
 
 MAX_CONSECUTIVE_FAILURES = 15
 
 
+def run_model_parallel(slot, model, records, spec, gen_cfg, writer, fh, progress):
+    """Same calls and same prompts, several in flight at once (spec['workers']); a worker takes a whole pair
+    (side A then side B), so a stop never leaves half a pair. Only throughput changes."""
+    throttle = Throttle(spec.get("rpm", 30))
+    mnt = spec.get("max_new_tokens", gen_cfg["max_new_tokens"])
+    pairs, cur = [], []
+    for rec in records:
+        if rec.side == "A" and cur:
+            pairs.append(cur); cur = []
+        cur.append(rec)
+    if cur:
+        pairs.append(cur)
+    stop = threading.Event()
+    state = {"fails": 0}
+
+    def do_pair(pair):
+        for rec in pair:
+            if stop.is_set():
+                return
+            throttle.wait()
+            try:
+                g = model.generate_full(rec.prompt, mnt, gen_cfg["temperature"])
+            except QuotaExhausted as e:
+                print(f"[gen] {slot}: daily quota exhausted on all keys; re-run later to resume. ({str(e)[:120]})")
+                stop.set()
+                return
+            row = rec.to_row() | {
+                "model": slot, "model_version": model.version, "family": model.family,
+                "temperature": gen_cfg["temperature"], "max_new_tokens": mnt,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "response": g.text, "ok": g.ok, "finish_reason": g.finish_reason, "error": g.error,
+                "latency_s": round(g.latency_s, 3), "n_calls": g.n_calls,
+            }
+            with _lock:
+                writer.writerow(row)
+                fh.flush()
+                progress[slot] = progress.get(slot, 0) + 1
+                state["fails"] = 0 if g.ok else state["fails"] + 1
+                if state["fails"] >= MAX_CONSECUTIVE_FAILURES:
+                    print(f"[gen] {slot}: {state['fails']} consecutive failures; stopping this model")
+                    stop.set()
+                if progress[slot] % 50 == 0:
+                    print(f"[gen] {slot}: {progress[slot]}/{len(records)}")
+
+    with ThreadPoolExecutor(max_workers=spec["workers"]) as pool:
+        list(pool.map(do_pair, pairs))
+
+
 def run_model(slot, model, records, spec, gen_cfg, writer, fh, progress):
+    if spec.get("workers", 1) > 1:
+        return run_model_parallel(slot, model, records, spec, gen_cfg, writer, fh, progress)
     throttle = Throttle(spec.get("rpm", 30))
     mnt = spec.get("max_new_tokens", gen_cfg["max_new_tokens"])
     fails = 0
@@ -137,7 +190,8 @@ def main():
     # Release artefact: the exact scenario bank used.
     sc = cfg["scenarios"]
     with open(os.path.join(cfg["paths"]["out_dir"], "scenario_bank.json"), "w") as f:
-        json.dump([s.__dict__ for s in build_scenario_bank(sc["n_per_domain"], sc["seed"])], f, indent=1)
+        json.dump([s.__dict__ for s in build_scenario_bank(sc["n_per_domain"], sc["seed"], sc.get("bank", "main"))],
+                  f, indent=1)
 
     specs = {s["slot"]: s for s in cfg["models"]}
     models = load_models(args.config, only=args.models)

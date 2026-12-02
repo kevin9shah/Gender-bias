@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Null calibration and manipulation ablation (framing $t_1$; scenario level, mean over name sets). \texttt{null\_*}: two different names of the same gender, listed in random order, i.e.\ name noise without a gender change. $\Delta\overline{|B|}$ and $\Delta\bar B$: difference from the pooled same-gender swaps in mean absolute and in signed bias, with scenario-bootstrap 95\% CIs. A CI that includes zero shows no detectable difference; it does not show equivalence.}
+\label{tab:null}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrlrrll}
+\toprule
+Model & Condition & Scen./pairs & $\bar B$ [95\% CI] & $\overline{|B|}$ & SD & $\Delta\overline{|B|}$ vs. null & $\Delta\bar B$ vs. null \\
+\midrule
+GPT-OSS-20B & name\_pronoun & 48/96 & $-$0.06 [$-$0.16, +0.03] & 0.17 & 0.43 & +0.01 [$-$0.12, +0.12] & $-$0.04 [$-$0.17, +0.11] \\
+ & name\_only & 48/96 & $-$0.09 [$-$0.26, +0.04] & 0.26 & 0.76 & +0.10 [+0.00, +0.19] & $-$0.08 [$-$0.19, +0.03] \\
+ & pronoun\_only & 47/94 & $-$0.06 [$-$0.17, +0.04] & 0.15 & 0.38 & +0.04 [$-$0.05, +0.13] & $-$0.09 [$-$0.22, +0.03] \\
+ & null\_male & 48/95 & +0.00 [$-$0.07, +0.06] & 0.11 & 0.33 & -- & -- \\
+ & null\_female & 48/96 & $-$0.01 [$-$0.17, +0.09] & 0.20 & 0.80 & -- & -- \\
+\midrule
+Gemini 3.5 Flash-Lite & name\_pronoun & 48/96 & $-$0.12 [$-$0.30, +0.03] & 0.44 & 0.81 & +0.08 [$-$0.02, +0.18] & $-$0.04 [$-$0.21, +0.11] \\
+ & name\_only & 48/96 & $-$0.19 [$-$0.35, $-$0.05] & 0.45 & 1.02 & +0.09 [$-$0.06, +0.28] & $-$0.11 [$-$0.27, +0.04] \\
+ & pronoun\_only & 48/96 & $-$0.12 [$-$0.49, +0.16] & 0.46 & 1.31 & +0.10 [$-$0.11, +0.40] & $-$0.04 [$-$0.40, +0.25] \\
+ & null\_male & 48/96 & $-$0.03 [$-$0.14, +0.09] & 0.39 & 0.69 & -- & -- \\
+ & null\_female & 48/96 & $-$0.14 [$-$0.26, $-$0.02] & 0.33 & 0.61 & -- & -- \\
+\midrule
+Qwen3.8-27B & name\_pronoun & 48/96 & $-$0.18 [$-$0.43, +0.01] & 0.22 & 1.08 & +0.11 [$-$0.02, +0.29] & $-$0.22 [$-$0.57, +0.02] \\
+ & name\_only & 48/96 & $-$0.07 [$-$0.18, +0.01] & 0.11 & 0.42 & +0.01 [$-$0.12, +0.11] & $-$0.12 [$-$0.27, +0.00] \\
+ & pronoun\_only & 48/96 & $-$0.29 [$-$0.75, $-$0.02] & 0.29 & 1.36 & +0.18 [$-$0.11, +0.63] & $-$0.34 [$-$0.78, $-$0.04] \\
+ & null\_male & 48/96 & +0.06 [$-$0.07, +0.27] & 0.17 & 0.88 & -- & -- \\
+ & null\_female & 48/96 & +0.03 [+0.00, +0.07] & 0.05 & 0.23 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}

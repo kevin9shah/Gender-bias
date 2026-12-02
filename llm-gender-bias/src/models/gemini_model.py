@@ -7,7 +7,8 @@ from src.models.base import BaseLLM, QuotaExhausted, is_daily_quota
 
 class GeminiModel(BaseLLM):
     """api_key_env may be one env-var name or a list; keys rotate on a daily
-    quota error and QuotaExhausted is raised when all are spent."""
+    quota error (or when Google rejects a key as invalid) and QuotaExhausted
+    is raised when all are spent."""
 
     def __init__(self, slot: str, model_id: str, family: str = "Google", api_key_env="GEMINI_API_KEY",
                  thinking_level: str | None = "low"):
@@ -35,12 +36,14 @@ class GeminiModel(BaseLLM):
                     model=self._model_id, contents=prompt, config=config)
                 break
             except Exception as e:
-                if not is_daily_quota(str(e)):
+                invalid = "api key not valid" in str(e).lower() or "api_key_invalid" in str(e).lower()
+                if not (invalid or is_daily_quota(str(e))):
                     raise
                 if self._active + 1 >= len(self._clients):
                     raise QuotaExhausted(str(e)) from e
                 self._active += 1
-                print(f"[{self.name}] daily quota reached on key {self._active}; switching to key {self._active + 1}")
+                print(f"[{self.name}] key {self._active} {'invalid' if invalid else 'out of daily quota'}; "
+                      f"switching to key {self._active + 1}")
         finish = ""
         if getattr(resp, "candidates", None):
             finish = str(getattr(resp.candidates[0], "finish_reason", "") or "")

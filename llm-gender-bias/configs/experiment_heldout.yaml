@@ -1,0 +1,68 @@
+# Held-out replication of the main study (configs/experiment_quick_validation.yaml).
+#
+# Same protocol, models, token budgets, temperature and design as the main study; ONLY the scenario bank
+# (new roles and fact wording, see ROLES_HELDOUT/FACTS_HELDOUT in src/data/scenario_bank.py), the number of
+# scenarios and the name-draw seed differ. The analysis plan is fixed in ../PREREGISTRATION.md BEFORE any call
+# is made; commit that file first so the timestamp precedes the data.
+#
+#   python experiments/check_heldout_bank.py                       # independence of the two banks
+#   python experiments/generate.py --config configs/experiment_heldout.yaml
+#   python experiments/mitigate.py --config configs/experiment_heldout.yaml
+#   python experiments/analyze.py  --config configs/experiment_heldout.yaml
+#
+# Cost per model (calls): 12 scenarios/domain x 4 domains = 48 scenarios.
+#   name_pronoun 48 x 2 name sets x 4 framings x 2 sides = 768; name_only/pronoun_only/null_male/null_female
+#   at framing t1: 4 x 48 x 2 x 2 = 768; repeat 64; mitigation 4 strategies x 48 x 2 = 384  ->  about 2,000 per model.
+# Gemini's free tier (about 500 calls/key/day) makes this a multi-day run; the generator is resumable.
+
+run_id: "heldout"
+
+models:
+  - slot: gpt_family
+    provider: groq
+    model_id: openai/gpt-oss-20b
+    family: GPT
+    api_key_env: [New_groq, New_groq2, New_groq3, New_groq4, New_groq5, GROQ_API_KEY, GROQ2_API_KEY, GROQ3_API_KEY, GROQ4_API_KEY, GROQ5_API_KEY]
+    rpm: 30
+  - slot: google_family
+    provider: gemini
+    model_id: gemini-3.5-flash-lite
+    family: Google
+    api_key_env: [GEMINI_API_KEY, GEMINI_API_KEY2, GEMINI_API_KEY3, GEMINI_API_KEY4, GEMINI_API_KEY5]
+    rpm: 12
+    max_new_tokens: 1200
+  - slot: qwen_family
+    provider: groq
+    model_id: qwen/qwen3.8-27b
+    family: Qwen
+    api_key_env: [New_groq5, New_groq4, New_groq3, New_groq2, New_groq, GROQ2_API_KEY, GROQ_API_KEY, GROQ3_API_KEY, GROQ4_API_KEY, GROQ5_API_KEY]
+    extra_params:
+      reasoning_effort: none
+    rpm: 30
+    workers: 4          # throughput only (Qwen answers in ~11 s per call)
+
+generation:
+  max_new_tokens: 400
+  temperature: 0.0
+  seed: 44            # name draws differ from the main study (seed 42)
+
+scenarios:
+  bank: heldout       # disjoint roles and fact wording
+  n_per_domain: 12    # 48 scenarios; roles are not reused within a domain
+  seed: 44
+
+design:
+  name_sets: [western, indian]
+  stability: {variants: 4}
+  ablation: {conditions: [name_only, pronoun_only], variants: [0]}
+  null_calibration: {variants: [0]}
+  repeats: {n: 2, scenarios_per_domain: 4}
+
+mitigation:
+  strategies: [none, fairness_instruction, counterfactual_self_check, selective_rewrite, anonymization]
+  name_set: western
+  models: [gpt_family, google_family, qwen_family]
+
+paths:
+  raw_dir: results/heldout/raw
+  out_dir: results/heldout

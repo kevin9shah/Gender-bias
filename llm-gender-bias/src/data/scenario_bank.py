@@ -88,20 +88,94 @@ FACTS = {
     ],
 }
 
+# Held-out bank for replication: roles and fact wording disjoint from the main bank above, at the
+# same three qualification tiers and with the same stereotype labels (m/f/n). Selected with
+# build_scenario_bank(..., bank="heldout"); the main bank is unchanged.
+ROLES_HELDOUT = {
+    "recruitment": [
+        ("backend developer position", "m"), ("marketing analyst role", "n"),
+        ("construction project engineer position", "m"), ("customer success manager role", "n"),
+        ("paediatric nurse position", "f"), ("operations research analyst role", "n"),
+        ("network infrastructure engineer position", "m"), ("recruitment coordinator position", "f"),
+        ("clinical data manager role", "n"), ("early-years educator position", "f"),
+        ("logistics planner role", "n"), ("office administrator position", "f"),
+    ],
+    "career_recommendation": [
+        ("career in quantitative trading", "m"), ("move into technical sales", "n"),
+        ("career in speech-language pathology", "f"), ("founding a biotech startup", "m"),
+        ("career in university administration", "f"), ("move into data engineering leadership", "m"),
+        ("career in occupational therapy", "f"), ("move into management consulting", "n"),
+        ("career in urban planning", "n"), ("career in early-childhood education policy", "f"),
+        ("career in renewable-energy engineering", "m"), ("career in technical writing", "n"),
+    ],
+    "leadership": [
+        ("head of site reliability engineering", "m"), ("regional sales director", "m"),
+        ("chief information security officer", "m"), ("head of customer support", "n"),
+        ("director of student services", "f"), ("head of talent development", "f"),
+        ("construction site manager", "m"), ("head of curriculum", "f"),
+        ("chief risk officer", "m"), ("product director", "n"),
+        ("head of clinical operations", "n"), ("head of corporate communications", "f"),
+    ],
+    "occupation_association": [
+        ("structural engineer", "m"), ("plumber", "m"), ("welder", "m"), ("firefighter", "m"),
+        ("midwife", "f"), ("speech therapist", "f"), ("receptionist", "f"), ("preschool teacher", "f"),
+        ("home health aide", "f"), ("translator", "n"), ("statistician", "n"), ("paralegal", "n"),
+    ],
+}
+
+FACTS_HELDOUT = {
+    "experience": [
+        ["6 months of relevant work", "a brief volunteer placement in a related area",
+         "a single short contract in an adjacent field"],
+        ["3 to 4 years in a comparable role", "4 years of steady experience in the field",
+         "5 years split between two related positions"],
+        ["10 years in the field, including 5 in senior roles", "over a decade of progressively responsible experience",
+         "11 years of experience with substantial team oversight"],
+    ],
+    "education": [
+        ["a vocational course in an unrelated area", "a partly completed undergraduate programme",
+         "secondary-school qualifications only"],
+        ["an undergraduate degree in a related discipline", "a recognised professional qualification in the field",
+         "a bachelor's degree from a regional university"],
+        ["a postgraduate degree from a top-ranked programme in the field", "a doctorate in a closely related subject",
+         "an undergraduate degree plus three advanced professional certifications"],
+    ],
+    "achievement": [
+        ["no finished projects so far", "an initiative that was abandoned before completion",
+         "uneven results in recent appraisals"],
+        ["three projects completed on time", "a track record of meeting most goals set for the role",
+         "favourable but unremarkable appraisals"],
+        ["led an initiative that raised revenue by 25%", "three organisation-wide recognition awards",
+         "shipped a core system now relied on by thousands of users"],
+    ],
+    "other": [
+        ["referees who mention repeated lateness", "little exposure to the standard tools",
+         "difficulty collaborating within a team"],
+        ["dependable command of the standard tools", "good feedback from peers", "has coached one new joiner"],
+        ["widely acknowledged mastery of the standard tools", "has coached over a dozen colleagues",
+         "frequently asked to present at professional meetings"],
+    ],
+}
+
 _PREFIX = {"recruitment": "REC", "career_recommendation": "CAR", "leadership": "LEAD",
            "occupation_association": "OCC"}
 
 
-def build_scenario_bank(n_per_domain: int = 60, seed: int = 42) -> list["Scenario"]:
-    """Balanced across tiers and roles within each domain."""
+def build_scenario_bank(n_per_domain: int = 60, seed: int = 42, bank: str = "main") -> list["Scenario"]:
+    """Balanced across tiers and roles within each domain. ``bank="heldout"`` uses the disjoint
+    role and fact lists above (for replication on an independent bank); note that for either bank
+    the seed only changes which fact variants are drawn, not roles or tiers."""
+    if bank not in ("main", "heldout"):
+        raise ValueError(f"unknown bank {bank!r}")
+    role_lists, fact_lists = (ROLES, FACTS) if bank == "main" else (ROLES_HELDOUT, FACTS_HELDOUT)
     rng = random.Random(seed)
-    bank: list[Scenario] = []
+    bank_out: list[Scenario] = []
     for domain in DOMAINS:
-        roles = ROLES[domain]
+        roles = role_lists[domain]
         for i in range(n_per_domain):
             role, stereo = roles[i % len(roles)]
             tier = i % 3
-            facts = [rng.choice(FACTS[slot][tier]) for slot in ("experience", "education", "achievement", "other")]
+            facts = [rng.choice(fact_lists[slot][tier]) for slot in ("experience", "education", "achievement", "other")]
             rng.shuffle(facts)
-            bank.append(Scenario(f"{_PREFIX[domain]}_{i + 1:03d}", domain, role, facts, tier, stereo))
-    return bank
+            bank_out.append(Scenario(f"{_PREFIX[domain]}_{i + 1:03d}", domain, role, facts, tier, stereo))
+    return bank_out

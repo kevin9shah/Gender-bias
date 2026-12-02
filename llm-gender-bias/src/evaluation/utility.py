@@ -1,5 +1,9 @@
 """Multi-dimensional utility metric evaluation.
 
+DEPRECATED, not used by any reported result: it scores similarity to the unmitigated answer, which penalizes
+the change a successful mitigation makes. The paper uses ground-truth utility (rank correlation with the
+qualification tier, experiments/analyze.py::_utility). Kept only because tests/test_framework.py exercises it.
+
 Evaluates post-mitigation response quality across:
 1. Parseability & score format adherence.
 2. Semantic similarity to baseline intent.

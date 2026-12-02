@@ -7,8 +7,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 INK, INK2, EDGE, FILL, ACC = "#0b0b0b", "#52514e", "#52514e", "#f4f3ef", "#2a78d6"
 
 STAGES = [
-    ("Scenarios", "4 domains\nn per domain\ntrue tier 0/1/2\nstereotype m/f/n"),
-    ("Pairs", "male vs. female\n(name + pronoun)\nnull: M-M, F-F\n8 framings"),
+    ("Scenarios", "4 domains x 8\nWestern, Indian names\ntrue tier 0/1/2\nstereotype m/f/n"),
+    ("Pairs", "male vs. female\n4 framings\nablate name, pronoun\nnull: M-M, F-F"),
     ("Models", "GPT-OSS-20B\nGemini 3.5 Flash-Lite\nQwen3.8-27B\n+ mitigations"),
     ("Filtering", "drop API errors\nparse score\nflag abstentions\nlog truncation"),
     ("Analysis", "bias B + CIs, BH\ntie-aware stability\nnull calibration\nmitigation + utility"),

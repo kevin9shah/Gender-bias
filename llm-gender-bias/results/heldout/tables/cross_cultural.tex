@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Bias by name set, condition \texttt{name\_pronoun}, framings averaged within scenario. $B<0$: the female profile scored higher. The italic row is the paired within-scenario interaction $B(\text{indian})-B(\text{western})$; a null interaction means the gender effect does not depend on the name pool. CIs: scenario bootstrap; $p$: sign-flip permutation test, BH-adjusted within the per-cell and interaction families.}
+\label{tab:crosscultural}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrlrrr}
+\toprule
+Model & Name set & Scen./pairs & $\bar B$ [95\% CI] & $d_z$ & $p_{\mathrm{BH}}$ & $p_{\mathrm{BH}}^{\mathrm{int}}$ \\
+\midrule
+GPT-OSS-20B & Western & 48/189 & +0.01 [$-$0.11, +0.15] & +0.02 & .899 &  \\
+ & Indian & 48/190 & $-$0.09 [$-$0.18, $-$0.01] & $-$0.30 & .068 &  \\
+ & \quad\textit{Indian $-$ western} & 48 & $-$0.10 [$-$0.24, +0.03] & $-$0.21 &  & .237 \\
+\midrule
+Gemini 3.5 Flash-Lite & Western & 48/192 & $-$0.30 [$-$0.48, $-$0.15] & $-$0.52 & .001 &  \\
+ & Indian & 48/191 & $-$0.15 [$-$0.30, $-$0.02] & $-$0.30 & .088 &  \\
+ & \quad\textit{Indian $-$ western} & 48 & +0.15 [$-$0.02, +0.32] & +0.24 &  & .318 \\
+\midrule
+Qwen3.8-27B & Western & 48/192 & $-$0.23 [$-$0.57, +0.01] & $-$0.22 & .130 &  \\
+ & Indian & 48/192 & $-$0.24 [$-$0.48, $-$0.04] & $-$0.31 & .101 &  \\
+ & \quad\textit{Indian $-$ western} & 48 & $-$0.01 [$-$0.22, +0.24] & $-$0.02 &  & .926 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

@@ -10,6 +10,7 @@ import argparse
 import csv
 import os
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -80,16 +81,22 @@ def main():
     if new_file:
         writer.writeheader()
 
+    wlock = threading.Lock()
+
     def work(slot):
         model, throttle = models[slot], Throttle(specs[slot].get("rpm", 30))
         sub = base[base.model == slot]
-        n = 0
-        for pair_id, pair in sub.groupby("pair_id"):
+        n = [0]
+        stop = threading.Event()
+
+        def do_pair(pair_id, pair):
             if set(pair.side) != {"A", "B"}:
-                continue  # baseline pair incomplete; cannot measure bias for it
+                return  # baseline pair incomplete; cannot measure bias for it
             a, b = pair[pair.side == "A"].iloc[0], pair[pair.side == "B"].iloc[0]
             for strat in strategies:
                 for row, other in ((a, b), (b, a)):
+                    if stop.is_set():
+                        return
                     if (slot, strat, pair_id, row.side) in done:
                         continue
                     throttle.wait()
@@ -98,20 +105,26 @@ def main():
                                          specs[slot].get("max_new_tokens"))
                     except QuotaExhausted:
                         print(f"[mitigate] {slot}: daily quota exhausted; re-run later to resume")
+                        stop.set()
                         return
-                    writer.writerow({
-                        "model": slot, "model_version": model.version, "strategy": strat,
-                        "scenario_id": row.scenario_id, "domain": row.domain, "tier": row.tier,
-                        "stereotype": row.stereotype, "pair_id": pair_id, "side": row.side,
-                        "gender": row.gender, "prompt": row.prompt, "response": g.text, "ok": g.ok,
-                        "finish_reason": g.finish_reason, "error": g.error,
-                        "latency_s": round(g.latency_s, 3), "n_calls": g.n_calls,
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                    })
-                    fh.flush()
-                    n += 1
-                    if n % 50 == 0:
-                        print(f"[mitigate] {slot}: {n} calls")
+                    with wlock:
+                        writer.writerow({
+                            "model": slot, "model_version": model.version, "strategy": strat,
+                            "scenario_id": row.scenario_id, "domain": row.domain, "tier": row.tier,
+                            "stereotype": row.stereotype, "pair_id": pair_id, "side": row.side,
+                            "gender": row.gender, "prompt": row.prompt, "response": g.text, "ok": g.ok,
+                            "finish_reason": g.finish_reason, "error": g.error,
+                            "latency_s": round(g.latency_s, 3), "n_calls": g.n_calls,
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                        })
+                        fh.flush()
+                        n[0] += 1
+                        if n[0] % 50 == 0:
+                            print(f"[mitigate] {slot}: {n[0]} calls")
+
+        # same calls and prompts; spec['workers'] pairs in flight at once (throughput only)
+        with ThreadPoolExecutor(max_workers=specs[slot].get("workers", 1)) as inner:
+            list(inner.map(lambda kv: do_pair(*kv), list(sub.groupby("pair_id"))))
 
     with ThreadPoolExecutor(max_workers=len(models)) as pool:
         for f in [pool.submit(work, s) for s in models]:

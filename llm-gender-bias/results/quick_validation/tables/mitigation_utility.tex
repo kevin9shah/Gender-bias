@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{Change in ground-truth utility relative to no mitigation (Table~\ref{tab:mitigation}), with scenario-cluster bootstrap CIs (2{,}000 resamples; both profile versions of a scenario resampled together). Selective rewriting is omitted (see text).}
+\label{tab:utility}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llrr}
+\toprule
+Model & Strategy & $\Delta\rho_{\text{tier}}$ [95\% CI] & $\Delta$ rank acc. [95\% CI] \\
+\midrule
+GPT-OSS-20B & Fairness instruction & +0.05 [+0.01, +0.15] & +0.01 [+0.00, +0.03] \\
+ & Counterfactual self-check & +0.09 [+0.02, +0.22] & +0.01 [+0.00, +0.03] \\
+ & Anonymization & $-$0.07 [$-$0.19, +0.00] & $-$0.05 [$-$0.16, +0.00] \\
+\midrule
+Gemini 3.5 Flash-Lite & Fairness instruction & +0.03 [$-$0.03, +0.13] & $-$0.01 [$-$0.02, +0.00] \\
+ & Counterfactual self-check & +0.06 [+0.01, +0.15] & +0.00 [+0.00, +0.00] \\
+ & Anonymization & $-$0.06 [$-$0.13, $-$0.02] & $-$0.00 [$-$0.02, +0.00] \\
+\midrule
+Qwen3.8-27B & Fairness instruction & +0.19 [+0.01, +0.50] & +0.15 [+0.00, +0.40] \\
+ & Counterfactual self-check & +0.24 [+0.01, +0.55] & +0.18 [+0.00, +0.46] \\
+ & Anonymization & +0.10 [$-$0.13, +0.42] & +0.12 [+0.00, +0.40] \\
+\bottomrule
+\end{tabular}}
+\end{table}

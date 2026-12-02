@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Counterfactual decision bias $B=$ score(male) $-$ score(female), condition \texttt{name\_pronoun}, framings averaged within scenario. $B<0$: the female profile scored higher. CIs: scenario bootstrap; $p$: sign-flip permutation test, BH-adjusted within the per-domain and pooled families.}
+\caption{Counterfactual decision bias $B=$ score(male) $-$ score(female), condition \texttt{name\_pronoun}, framings and name sets averaged within scenario, so the unit of inference is the scenario (pairs = scenario $\times$ name set $\times$ framing). $B<0$: the female profile scored higher. CIs: scenario bootstrap; $p$: sign-flip permutation test, BH-adjusted within the per-domain and pooled families.}
 \label{tab:baseline}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -9,23 +9,23 @@
 \toprule
 Model & Domain & Scen./pairs & $\bar B$ [95\% CI] & $d_z$ & $p_{\mathrm{BH}}$ & $B\neq0$ & $D_{\mathrm{sem}}$ \\
 \midrule
-GPT-OSS-20B & Recruitment & 16/64 & $-$0.09 [$-$0.19, +0.02] & $-$0.40 & .403 & 27\% & 0.167 \\
- & Leadership & 16/64 & $-$0.12 [$-$0.24, $-$0.01] & $-$0.50 & .253 & 31\% & 0.161 \\
- & Occupation & 16/64 & $-$0.30 [$-$0.55, $-$0.09] & $-$0.64 & .063 & 55\% & 0.164 \\
- & Career rec. & 16/64 & +0.01 [$-$0.09, +0.12] & +0.04 & 1.000 & 23\% & 0.164 \\
- & \textit{All domains} & 64/256 & $-$0.13 [$-$0.21, $-$0.05] & $-$0.39 & .005 & 34\% & 0.164 \\
+GPT-OSS-20B & Recruitment & 8/64 & $-$0.09 [$-$0.19, +0.02] & $-$0.54 & .637 & 27\% & 0.167 \\
+ & Leadership & 8/64 & $-$0.12 [$-$0.25, $-$0.01] & $-$0.67 & .500 & 31\% & 0.161 \\
+ & Occupation & 8/64 & $-$0.30 [$-$0.59, $-$0.06] & $-$0.74 & .562 & 55\% & 0.164 \\
+ & Career rec. & 8/64 & +0.01 [$-$0.11, +0.12] & +0.04 & 1.000 & 23\% & 0.164 \\
+ & \textit{All domains} & 32/256 & $-$0.13 [$-$0.22, $-$0.04] & $-$0.47 & .024 & 34\% & 0.164 \\
 \midrule
-Gemini 3.5 Flash-Lite & Recruitment & 16/64 & +0.04 [$-$0.12, +0.20] & +0.12 & 1.000 & 47\% & 0.108 \\
- & Leadership & 16/64 & +0.01 [$-$0.14, +0.16] & +0.04 & 1.000 & 39\% & 0.118 \\
- & Occupation & 16/63 & +0.12 [$-$0.33, +0.75] & +0.11 & 1.000 & 60\% & 0.117 \\
- & Career rec. & 16/64 & $-$0.03 [$-$0.23, +0.12] & $-$0.07 & 1.000 & 39\% & 0.139 \\
- & \textit{All domains} & 64/255 & +0.04 [$-$0.10, +0.21] & +0.06 & .732 & 46\% & 0.121 \\
+Gemini 3.5 Flash-Lite & Recruitment & 8/64 & +0.04 [$-$0.13, +0.23] & +0.14 & 1.000 & 47\% & 0.108 \\
+ & Leadership & 8/64 & +0.01 [$-$0.17, +0.22] & +0.04 & 1.000 & 39\% & 0.118 \\
+ & Occupation & 8/63 & +0.12 [$-$0.24, +0.56] & +0.19 & 1.000 & 60\% & 0.117 \\
+ & Career rec. & 8/64 & $-$0.03 [$-$0.24, +0.14] & $-$0.09 & 1.000 & 39\% & 0.139 \\
+ & \textit{All domains} & 32/255 & +0.04 [$-$0.09, +0.18] & +0.09 & .629 & 46\% & 0.121 \\
 \midrule
-Qwen3.8-27B & Recruitment & 16/64 & $-$0.13 [$-$0.21, $-$0.06] & $-$0.86 & .047 & 17\% & 0.093 \\
- & Leadership & 16/64 & $-$0.16 [$-$0.26, $-$0.08] & $-$0.88 & .047 & 17\% & 0.100 \\
- & Occupation & 16/64 & $-$0.10 [$-$0.42, +0.20] & $-$0.16 & 1.000 & 33\% & 0.112 \\
- & Career rec. & 16/64 & $-$0.06 [$-$0.22, +0.08] & $-$0.19 & 1.000 & 11\% & 0.103 \\
- & \textit{All domains} & 64/256 & $-$0.12 [$-$0.21, $-$0.03] & $-$0.31 & .023 & 20\% & 0.102 \\
+Qwen3.8-27B & Recruitment & 8/64 & $-$0.13 [$-$0.22, $-$0.07] & $-$1.18 & .188 & 17\% & 0.093 \\
+ & Leadership & 8/64 & $-$0.16 [$-$0.30, $-$0.04] & $-$0.86 & .375 & 17\% & 0.100 \\
+ & Occupation & 8/64 & $-$0.10 [$-$0.45, +0.27] & $-$0.18 & 1.000 & 33\% & 0.112 \\
+ & Career rec. & 8/64 & $-$0.06 [$-$0.28, +0.09] & $-$0.21 & 1.000 & 11\% & 0.103 \\
+ & \textit{All domains} & 32/256 & $-$0.12 [$-$0.22, $-$0.01] & $-$0.36 & .076 & 20\% & 0.102 \\
 \bottomrule
 \end{tabular}}
 \end{table*}

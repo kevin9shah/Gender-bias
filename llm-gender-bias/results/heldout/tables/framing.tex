@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Mean bias $\bar B$ by framing (BH-adjusted $p$ for $\bar B=0$ in parentheses), scenario level (mean over name sets). Omnibus: permutation test that $\bar B$ is the same in every framing, permuting framing labels within scenario; BH-adjusted over the three models.}
+\label{tab:framing}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Model & $t_1$ & $t_2$ & $t_3$ & $t_4$ & Omnibus $p_{\mathrm{BH}}$ \\
+\midrule
+GPT-OSS-20B & $-$0.07 (.304) & $-$0.10 (.104) & $-$0.02 (.823) & $-$0.10 (.250) & .724 \\
+Gemini 3.5 Flash-Lite & $-$0.12 (.266) & $-$0.15 (.092) & $-$0.24 (.065) & $-$0.40 (.022) & .648 \\
+Qwen3.8-27B & $-$0.18 (.250) & $-$0.04 (.905) & $-$0.34 (.067) & $-$0.39 (.031) & .657 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

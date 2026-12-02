@@ -9,16 +9,19 @@ Rules applied everywhere:
     parsed. Error and parse rates are reported, not hidden.
   * bias B = score(side A) - score(side B) = male - female for cross-gender
     conditions. B < 0 means the FEMALE profile scored higher.
-  * the unit of inference is the scenario (framings averaged within a
-    scenario); CIs are scenario-cluster bootstraps; p-values are exact/
-    Monte-Carlo sign-flip permutation tests on scenario means (valid with
-    ties and integer scores); BH-FDR across every test in a table.
+  * the unit of inference is the scenario: framings AND name sets are averaged
+    within a scenario, because the two name sets of a scenario share its facts
+    (treating scenario x name-set units as independent is pseudo-replication).
+    CIs are scenario-cluster bootstraps; p-values are exact/Monte-Carlo
+    sign-flip permutation tests on scenario means (valid with ties and integer
+    scores); BH-FDR across every test in a table.
 """
 import argparse
 import json
 import os
 import re
 import sys
+import zlib
 from collections import Counter
 
 import matplotlib
@@ -37,6 +40,13 @@ from src.statistics.significance import benjamini_hochberg_fdr
 
 RNG = np.random.default_rng(42)
 N_BOOT, N_PERM = 5000, 20000
+
+
+def reseed(tag: str) -> None:
+    """Independent random stream per analysis section, so no section's
+    bootstrap/permutation draws depend on which sections ran before it."""
+    global RNG
+    RNG = np.random.default_rng(42 + zlib.crc32(tag.encode()) % 10_000)
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 MODEL_LABEL = {"gpt_family": "GPT-OSS-20B", "google_family": "Gemini 3.5 Flash-Lite",
@@ -139,12 +149,15 @@ def signflip_p(x: np.ndarray, n=N_PERM) -> float:
     if len(x) == 0 or np.all(x == 0):
         return 1.0
     obs = abs(x.mean())
-    if len(x) <= 16:  # exact
+    exact = len(x) <= 16
+    if exact:  # enumerate every sign pattern
         signs = np.array(np.meshgrid(*[[-1, 1]] * len(x))).reshape(len(x), -1).T
     else:
         signs = RNG.choice([-1, 1], (n, len(x)))
     null = np.abs((signs * x).mean(1))
-    return float((np.sum(null >= obs - 1e-12) + 1) / (len(null) + 1))
+    count = np.sum(null >= obs - 1e-12)
+    # exact: the observed pattern is already one of the enumerated ones; Monte Carlo: add it (+1 correction)
+    return float(count / len(null)) if exact else float((count + 1) / (len(null) + 1))
 
 
 def summarize(x) -> dict:
@@ -310,15 +323,20 @@ def baseline(pairs, out, S):
     if p.empty:
         return
     p["D_sem"] = semantic_divergence(p)
+    reseed("baseline")
     rows, out_rows, summ = [], [], {}
     for m in models_present(p):
         for d in DOMAIN_ORDER + ["ALL"]:
             q = p[(p.model == m) & ((p.domain == d) | (d == "ALL"))]
             if q.empty:
                 continue
-            sc = q.groupby(["scenario_id", "name_set"]).B.mean().values
+            # unit of inference = scenario (mean over framings and name sets)
+            sc = q.groupby("scenario_id").B.mean().values
             s = summarize(sc) | {"model": m, "domain": d, "n_pairs": len(q), "D_sem": q.D_sem.mean(),
                                  "frac_nonzero": float((q.B != 0).mean())}
+            # sensitivity only: scenario x name-set units treated as independent (anti-conservative)
+            unit = q.groupby(["scenario_id", "name_set"]).B.mean().values
+            s["n_unit"], s["p_unit"] = len(unit), signflip_p(unit)
             rows.append(s)
     add_bh([r for r in rows if r["domain"] != "ALL"])
     add_bh_all = [r for r in rows if r["domain"] == "ALL"]
@@ -342,8 +360,10 @@ def baseline(pairs, out, S):
               ["Model", "Domain", "Scen./pairs", "$\\bar B$ [95\\% CI]", "$d_z$", "$p_{\\mathrm{BH}}$",
                "$B\\neq0$", "$D_{\\mathrm{sem}}$"], out_rows, "llrlrrrr",
               f"Counterfactual decision bias $B=$ score(male) $-$ score(female), condition \\texttt{{{main_cond.replace('_', chr(92) + '_')}}}, "
-              "framings averaged within scenario. $B<0$: the female profile scored higher. CIs: scenario bootstrap; "
-              "$p$: sign-flip permutation test, BH-adjusted within the per-domain and pooled families.",
+              "framings and name sets averaged within scenario, so the unit of inference is the scenario "
+              "(pairs = scenario $\\times$ name set $\\times$ framing). $B<0$: the female profile scored higher. "
+              "CIs: scenario bootstrap; $p$: sign-flip permutation test, BH-adjusted within the per-domain and "
+              "pooled families.",
               "tab:baseline", star=True)
     S["baseline"] = {"condition": main_cond, "by_model": summ}
     fig_baseline(rows, out)
@@ -396,11 +416,42 @@ def fig_baseline(rows, out):
     plt.close(fig)
 
 
+def _dc_flip(Bm):
+    """Per-unit directional consistency among non-tied framings, sign-flip indicator and non-tie mask.
+    Bm: (..., units, K) array; tied or missing framings are 0."""
+    pos, neg = (Bm > 0).sum(-1), (Bm < 0).sum(-1)
+    nz = pos + neg
+    dc = np.where(nz > 0, np.maximum(pos, neg) / np.maximum(nz, 1), np.nan)
+    return dc, (pos > 0) & (neg > 0), nz > 0
+
+
+def sign_null(bvals, reps=2000):
+    """Tie-structure baseline for DC* and sign flips: keep every framing's |B| and
+    every tie, but give each non-tied framing an independent random sign. This is
+    what the statistics look like when the direction carries no persistence across
+    framings, so any model difference that survives it is not just the tie rate."""
+    K = max(len(b) for b in bvals)
+    Bm = np.zeros((len(bvals), K))
+    for i, b in enumerate(bvals):
+        Bm[i, :len(b)] = b
+    sg = RNG.choice([-1, 1], (reps, *Bm.shape))
+    dc, fl, nz = _dc_flip(Bm[None] * sg)
+    if not nz[0].any():
+        return {}
+    dcs = np.nanmean(np.where(nz, dc, np.nan), axis=1)
+    fls = np.where(nz, fl, np.nan)
+    fls = np.nanmean(fls, axis=1)
+    return {"dc_null": float(dcs.mean()), "dc_null_lo": float(np.percentile(dcs, 2.5)),
+            "dc_null_hi": float(np.percentile(dcs, 97.5)), "flip_null": float(fls.mean()),
+            "flip_null_lo": float(np.percentile(fls, 2.5)), "flip_null_hi": float(np.percentile(fls, 97.5))}
+
+
 def stability(pairs, out, S):
     main_cond = S.get("baseline", {}).get("condition", "name_pronoun")
     p = pairs[(pairs.condition == main_cond) & pairs.B.notna()]
     if p.prompt_variant.nunique() < 2:
         return
+    reseed("stability")
     sc = []
     for (m, sid, ns), g in p.groupby(["model", "scenario_id", "name_set"]):
         pos, neg = int((g.B > 0).sum()), int((g.B < 0).sum())
@@ -408,7 +459,7 @@ def stability(pairs, out, S):
         nz = pos + neg
         sc.append({"model": m, "domain": g.domain.iloc[0], "K": k, "tie_rate": 1 - nz / k,
                    "dc_nz": max(pos, neg) / nz if nz else np.nan, "flip": (pos > 0 and neg > 0),
-                   "any_nonzero": nz > 0, "sd": g.B.std(ddof=1) if k > 1 else 0.0})
+                   "any_nonzero": nz > 0, "sd": g.B.std(ddof=1) if k > 1 else 0.0, "B": g.B.values})
     sc = pd.DataFrame(sc)
     rows, summ = [], {}
     prev = None
@@ -422,32 +473,81 @@ def stability(pairs, out, S):
                  "frac_scen_nonzero": q.any_nonzero.mean(),
                  "dc_nz": nz.dc_nz.mean() if len(nz) else np.nan,
                  "flip_rate_given_nonzero": nz.flip.mean() if len(nz) else np.nan, "sd_B": q.sd.mean()}
+            r |= sign_null(list(q.B))
             summ.setdefault(m, {})[d] = {k: (None if isinstance(v, float) and np.isnan(v) else float(v))
                                          for k, v in r.items()}
             if prev is not None and m != prev:
                 rows.append("MID")
+            pc = lambda v: "--" if v is None or np.isnan(v) else f"{100 * v:.0f}\\%"
             rows.append([MODEL_LABEL[m] if m != prev else "",
                          "\\textit{All domains}" if d == "ALL" else DOMAIN_LABEL[d], str(len(q)),
-                         f"{100 * r['tie_rate']:.0f}\\%", f"{100 * r['frac_scen_nonzero']:.0f}\\%",
-                         "--" if np.isnan(r["dc_nz"]) else f"{100 * r['dc_nz']:.0f}\\%",
-                         "--" if np.isnan(r["flip_rate_given_nonzero"]) else f"{100 * r['flip_rate_given_nonzero']:.0f}\\%",
+                         pc(r["tie_rate"]), pc(r["frac_scen_nonzero"]), pc(r["dc_nz"]), pc(r.get("dc_null", np.nan)),
+                         pc(r["flip_rate_given_nonzero"]), pc(r.get("flip_null", np.nan)),
                          fmt(r["sd_B"], 2, signed=False)])
             prev = m
     write_tex(f"{out}/tables/stability.tex",
-              ["Model", "Domain", "Scen.", "Tie rate $\\tau$", "Scen. $B\\neq0$", "$DC^{*}$", "Sign flip",
-               "$\\sigma_B$"], rows, "llrrrrrr",
-              "Prompt stability across framings (per scenario, then averaged). $\\tau$: share of framings with "
-              "$B=0$. $DC^{*}$: directional consistency among non-tied framings, $\\max(n_+,n_-)/(n_++n_-)$, "
-              "over scenarios with any $B\\neq0$. Sign flip: share of those scenarios with both a male- and a "
-              "female-favouring framing. $\\sigma_B$: mean within-scenario SD across framings.",
+              ["Model", "Domain", "Units", "Tie rate $\\tau$", "Units $B\\neq0$", "$DC^{*}$", "Null $DC^{*}$",
+               "Sign flip", "Null flip", "$\\sigma_B$"], rows, "llrrrrrrrr",
+              "Prompt stability across framings, per unit (scenario $\\times$ name set, whose names are fixed across "
+              "framings), then averaged. $\\tau$: share of framings with $B=0$. $DC^{*}$: directional consistency "
+              "among non-tied framings, $\\max(n_+,n_-)/(n_++n_-)$, over units with any $B\\neq0$. Sign flip: share "
+              "of those units with both a male- and a female-favouring framing. Null columns: the same statistics "
+              "when every non-tied framing gets an independent random sign (2{,}000 draws), i.e.\\ what the tie "
+              "structure alone produces. $\\sigma_B$: mean within-unit SD across framings.",
               "tab:stability", star=True)
     # systematic framing effect: mean B per framing
     fe = p.groupby(["model", "prompt_variant"]).B.mean().unstack()
     S["stability"] = {"by_model": summ, "framing_means": fe.round(3).to_dict(orient="index")}
-    fig_stability(sc, p, out)
+    framing_effect(p, out, S)
+    fig_stability(sc, p, out, summ)
 
 
-def fig_stability(sc, p, out):
+def framing_effect(p, out, S):
+    """Does the gender effect depend on the framing? Scenario-level B per framing
+    (mean over name sets). Omnibus: permute framing labels within each scenario and
+    compare the between-framing sum of squares. Per framing: sign-flip test of B=0."""
+    reseed("framing")
+    res, cells = {}, []
+    for m in models_present(p):
+        M = p[p.model == m].groupby(["scenario_id", "prompt_variant"]).B.mean().unstack().dropna()
+        n, K = M.shape
+        X = M.values
+        grand = X.mean()
+        obs = n * ((X.mean(0) - grand) ** 2).sum()
+        idx = np.argsort(RNG.random((N_PERM, n, K)), axis=2)
+        perm_means = np.take_along_axis(np.broadcast_to(X, (N_PERM, n, K)), idx, 2).mean(1)
+        null = n * ((perm_means - grand) ** 2).sum(1)
+        res[m] = {"n": n, "ss": float(obs), "p_omnibus": float((np.sum(null >= obs - 1e-12) + 1) / (N_PERM + 1)),
+                  "framings": {}}
+        for k in range(K):
+            s = summarize(X[:, k])
+            res[m]["framings"][int(M.columns[k])] = s
+            cells.append(s)
+    add_bh(cells)
+    i = 0
+    for m in res:
+        for k in res[m]["framings"]:
+            res[m]["framings"][k]["p_bh"] = cells[i]["p_bh"]
+            i += 1
+    om = [{"p": res[m]["p_omnibus"]} for m in res]
+    add_bh(om)
+    rows = []
+    for r_, m in zip(om, res):
+        res[m]["p_omnibus_bh"] = r_["p_bh"]
+        cl = [f"{fmt(v['mean'])} ({fmt_p(v['p_bh'])})" for v in res[m]["framings"].values()]
+        rows.append([MODEL_LABEL[m]] + cl + [fmt_p(r_["p_bh"])])
+    K = max(len(v["framings"]) for v in res.values())
+    write_tex(f"{out}/tables/framing.tex",
+              ["Model"] + [f"$t_{k + 1}$" for k in range(K)] + ["Omnibus $p_{\\mathrm{BH}}$"], rows,
+              "l" + "r" * (K + 1),
+              "Mean bias $\\bar B$ by framing (BH-adjusted $p$ for $\\bar B=0$ in parentheses), scenario level "
+              "(mean over name sets). Omnibus: permutation test that $\\bar B$ is the same in every framing, "
+              "permuting framing labels within scenario; BH-adjusted over the three models.",
+              "tab:framing", star=True)
+    S["framing_effect"] = res
+
+
+def fig_stability(sc, p, out, summ):
     models = models_present(sc)
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.5), gridspec_kw={"width_ratios": [1, 1.4]})
     ax = axes[0]
@@ -458,19 +558,27 @@ def fig_stability(sc, p, out):
     ax.bar(x - 0.2, tie, 0.38, color="#9e9d98", label="Tie rate τ (B = 0)", zorder=2)
     ax.bar(x + 0.2, flip, 0.38, color=[MODEL_COLOR[m] for m in models], label="Sign flip | B ≠ 0 (model colour)",
            zorder=2)
+    # tie-structure baseline for the flip rate: independent random signs on the same non-tied framings
+    nul = [summ.get(m, {}).get("ALL", {}) for m in models]
+    ax.errorbar(x + 0.2, [100 * n.get("flip_null", np.nan) for n in nul],
+                yerr=[[100 * (n["flip_null"] - n["flip_null_lo"]) if "flip_null" in n else 0 for n in nul],
+                      [100 * (n["flip_null_hi"] - n["flip_null"]) if "flip_null" in n else 0 for n in nul]],
+                fmt="_", color=INK, markersize=9, elinewidth=1.0, capsize=2, zorder=4,
+                label="Flip baseline: random signs (95% int.)")
     for xi, (t, f) in enumerate(zip(tie, flip)):
         ax.text(xi - 0.2, t + 2, f"{t:.0f}", ha="center", fontsize=6.5, color=INK)
-        ax.text(xi + 0.2, (0 if np.isnan(f) else f) + 2, "–" if np.isnan(f) else f"{f:.0f}", ha="center",
-                fontsize=6.5, color=INK)
+        top = max(0 if np.isnan(f) else f, 100 * nul[xi].get("flip_null_hi", 0))  # clear the baseline interval
+        ax.text(xi + 0.2, top + 2, "–" if np.isnan(f) else f"{f:.0f}", ha="center", fontsize=6.5, color=INK)
     ax.set_xticks(x, [MODEL_SHORT[m] for m in models], fontsize=7)
     ax.set_ylabel("% of framings / scenarios")
-    ax.set_ylim(0, 110)
+    ax.set_ylim(0, 125)
     ax.set_title("Ties vs. sign flips", loc="left")
-    ax.legend(frameon=False, fontsize=6.5, loc="upper left", bbox_to_anchor=(0, 1.02))
+    ax.legend(frameon=False, fontsize=6, loc="upper left", bbox_to_anchor=(0, 1.04))
     style_axes(ax)
     ax = axes[1]
     for m in models:
-        fm = p[p.model == m].groupby("prompt_variant").B.agg(["mean", "count", "std"])
+        fm = p[p.model == m].groupby(["scenario_id", "prompt_variant"]).B.mean().unstack().agg(
+            ["mean", "count", "std"]).T
         se = fm["std"] / np.sqrt(fm["count"])
         off = (models.index(m) - (len(models) - 1) / 2) * 0.08  # dodge so CIs don't overlap
         ax.errorbar(fm.index + 1 + off, fm["mean"], yerr=1.96 * se, color=MODEL_COLOR[m], marker="o",
@@ -489,40 +597,63 @@ def fig_stability(sc, p, out):
 
 
 def null_and_ablation(pairs, out, S):
+    """Null calibration and ablations at framing t1, scenario level.
+
+    Same-gender (null) pairs list the two names in random order, so their signed B
+    is symmetric around zero: name noise inflates spread but cannot create a
+    directional mean. We therefore compare the gender manipulation with the null on
+    both scales, with scenario-cluster bootstrap CIs on the differences:
+      d_abs: mean |B| (gender swap) - mean |B| (same-gender swap)  -> is the spread larger?
+      d_B:   mean  B  (gender swap) - mean  B  (same-gender swap)  -> is there a direction?
+    A CI on d_abs that includes zero does NOT establish equivalence; it is reported with its width."""
     v0 = pairs[(pairs.prompt_variant == 0) & pairs.B.notna()]
     conds = [c for c in ["name_pronoun", "name_only", "pronoun_only", "null_male", "null_female"]
              if c in set(v0.condition)]
     if not {"null_male", "null_female"} & set(conds):
         return
+    reseed("null")
     rows, summ, prev = [], {}, None
     for m in models_present(v0):
-        nul = v0[(v0.model == m) & v0.condition.isin(["null_male", "null_female"])].B.values
+        q = v0[v0.model == m]
+        nul = q[q.condition.isin(["null_male", "null_female"])]
+        nul_abs = nul.assign(a=nul.B.abs()).groupby("scenario_id").a.mean()
+        nul_B = nul.groupby("scenario_id").B.mean()
         for c in conds:
-            x = v0[(v0.model == m) & (v0.condition == c)].B.values
-            s = summarize(x)
-            r = {"cond": c, "n": len(x), "mean": s["mean"], "lo": s["lo"], "hi": s["hi"], "p": s["p"],
-                 "mean_abs": float(np.abs(x).mean()) if len(x) else np.nan,
-                 "sd": float(x.std(ddof=1)) if len(x) > 1 else np.nan}
+            x = q[q.condition == c]
+            sc = x.groupby("scenario_id").B.mean()  # unit of inference: scenario
+            s = summarize(sc.values)
+            r = {"cond": c, "n": len(sc), "n_pairs": len(x), "mean": s["mean"], "lo": s["lo"], "hi": s["hi"],
+                 "p": s["p"], "mean_abs": float(x.B.abs().mean()) if len(x) else np.nan,
+                 "sd": float(x.B.std(ddof=1)) if len(x) > 1 else np.nan}
             if c not in ("null_male", "null_female") and len(nul) and len(x):
-                # Is |B| under a gender swap larger than under a same-gender name swap?
-                r["p_vs_null"] = float(stats.mannwhitneyu(np.abs(x), np.abs(nul), alternative="greater").pvalue)
-            else:
-                r["p_vs_null"] = np.nan
+                xa = x.assign(a=x.B.abs()).groupby("scenario_id").a.mean()
+                common = xa.index.intersection(nul_abs.index)
+                d_abs = (xa.loc[common] - nul_abs.loc[common]).values
+                d_b = (sc.loc[common] - nul_B.loc[common]).values
+                r["d_abs"], (r["d_abs_lo"], r["d_abs_hi"]) = float(d_abs.mean()), boot_ci(d_abs)
+                r["d_B"], (r["d_B_lo"], r["d_B_hi"]) = float(d_b.mean()), boot_ci(d_b)
+                # pair-level one-sided Mann-Whitney, kept for transparency (not an equivalence test)
+                r["p_vs_null"] = float(stats.mannwhitneyu(x.B.abs().values, nul.B.abs().values,
+                                                          alternative="greater").pvalue)
             summ.setdefault(m, {})[c] = {k: (None if isinstance(v, float) and np.isnan(v) else v)
                                          for k, v in r.items()}
             if prev is not None and m != prev:
                 rows.append("MID")
-            rows.append([MODEL_LABEL[m] if m != prev else "", c.replace("_", "\\_"), str(r["n"]),
+            ci = lambda k: "--" if f"{k}" not in r else f"{fmt(r[k])} [{fmt(r[k + '_lo'])}, {fmt(r[k + '_hi'])}]"
+            rows.append([MODEL_LABEL[m] if m != prev else "", c.replace("_", "\\_"), f"{r['n']}/{r['n_pairs']}",
                          f"{fmt(r['mean'])} [{fmt(r['lo'])}, {fmt(r['hi'])}]", fmt(r["mean_abs"], 2, False),
-                         fmt(r["sd"], 2, False), fmt_p(r["p_vs_null"])])
+                         fmt(r["sd"], 2, False), ci("d_abs"), ci("d_B")])
             prev = m
     write_tex(f"{out}/tables/null_ablation.tex",
-              ["Model", "Condition", "Pairs", "$\\bar B$ [95\\% CI]", "$\\overline{|B|}$", "SD", "$p$ vs. null"],
-              rows, "llrlrrr",
+              ["Model", "Condition", "Scen./pairs", "$\\bar B$ [95\\% CI]", "$\\overline{|B|}$", "SD",
+               "$\\Delta\\overline{|B|}$ vs. null", "$\\Delta\\bar B$ vs. null"],
+              rows, "llrlrrll",
               ("Null calibration and manipulation ablation" if {"name_only", "pronoun_only"} & set(conds)
-               else "Null calibration") + " (framing $t_1$). \\texttt{null\\_*}: two different "
-              "names of the same gender, i.e.\\ name noise without a gender change. $p$ vs.\\ null: one-sided "
-              "Mann--Whitney test that $|B|$ under the gender manipulation exceeds $|B|$ under same-gender swaps.",
+               else "Null calibration") + " (framing $t_1$; scenario level, mean over name sets). "
+              "\\texttt{null\\_*}: two different names of the same gender, listed in random order, i.e.\\ name "
+              "noise without a gender change. $\\Delta\\overline{|B|}$ and $\\Delta\\bar B$: difference from the "
+              "pooled same-gender swaps in mean absolute and in signed bias, with scenario-bootstrap 95\\% CIs. "
+              "A CI that includes zero shows no detectable difference; it does not show equivalence.",
               "tab:null", star=True)
     S["null_ablation"] = summ
 
@@ -540,14 +671,17 @@ def cross_cultural(pairs, out, S):
     sets = [s for s in ["western", "indian"] if s in set(p.name_set)]
     if len(sets) < 2 or p.empty:
         return
+    reseed("cross_cultural")
     cells, inter, summ = [], [], {}
     for m in models_present(p):
         per = {}
         for ns in sets:
             sc = p[(p.model == m) & (p.name_set == ns)].groupby("scenario_id").B.mean()
             per[ns] = sc
+            v1 = p[(p.model == m) & (p.name_set == ns) & (p.prompt_variant == 0)]
             cells.append(summarize(sc.values) | {"model": m, "name_set": ns,
-                                                 "n_pairs": int(((p.model == m) & (p.name_set == ns)).sum())})
+                                                 "n_pairs": int(((p.model == m) & (p.name_set == ns)).sum()),
+                                                 "abs_t1": float(v1.B.abs().mean())})
         common = per[sets[0]].index.intersection(per[sets[1]].index)
         d = (per[sets[1]].loc[common] - per[sets[0]].loc[common]).values
         inter.append(summarize(d) | {"model": m, "n_scen": len(common)})
@@ -613,6 +747,35 @@ def repeats(pairs, raw, out, S):
     S["repeats"] = res
 
 
+def _utility(it):
+    """Ground-truth utility of a set of scored items: Spearman rho with the true tier, and the
+    probability that a strong (tier 2) profile outscores a weak (tier 0) one (ties count 1/2)."""
+    it = it[it.ok & it.score.notna() & it.tier.notna()]
+    rho = stats.spearmanr(it.score, it.tier).correlation if it.tier.nunique() > 1 else np.nan
+    s2, s0 = it[it.tier == 2].score.values, it[it.tier == 0].score.values
+    acc = (np.mean((s2[:, None] > s0[None, :]) + 0.5 * (s2[:, None] == s0[None, :]))
+           if len(s2) and len(s0) else np.nan)
+    return rho, acc
+
+
+def utility_change_ci(base_items, items, n=2000):
+    """Change in utility vs. no mitigation, with a scenario-cluster bootstrap (both profile versions of a
+    scenario are resampled together, and the same scenarios are used on both sides)."""
+    scen = np.array(sorted(set(base_items.scenario_id) & set(items.scenario_id)))
+    bg, ig = dict(list(base_items.groupby("scenario_id"))), dict(list(items.groupby("scenario_id")))
+    r0, a0 = _utility(pd.concat([bg[k] for k in scen]))
+    r1, a1 = _utility(pd.concat([ig[k] for k in scen]))
+    dr, da = [], []
+    for _ in range(n):
+        pick = RNG.choice(scen, len(scen))
+        rb, ab = _utility(pd.concat([bg[k] for k in pick]))
+        ri, ai = _utility(pd.concat([ig[k] for k in pick]))
+        dr.append(ri - rb)
+        da.append(ai - ab)
+    f = lambda v: (float(np.nanpercentile(v, 2.5)), float(np.nanpercentile(v, 97.5)))
+    return {"d_rho": float(r1 - r0), "d_rho_ci": f(dr), "d_acc": float(a1 - a0), "d_acc_ci": f(da)}
+
+
 def mitigation(raw, pairs, mit_path, out, S):
     if not mit_path or not os.path.exists(mit_path):
         return
@@ -623,6 +786,8 @@ def mitigation(raw, pairs, mit_path, out, S):
     mt["tier"] = pd.to_numeric(mt.tier, errors="coerce")
     base = pairs[(pairs.condition == "name_pronoun") & (pairs.prompt_variant == 0)]
     base_items = raw[(raw.condition == "name_pronoun") & (raw.prompt_variant == 0)]
+    reseed("mitigation")
+    item_sets = {}
     rows_out, summ, prev, pts = [], {}, None, []
     for m in models_present(mt):
         bm = base[(base.model == m) & base.pair_id.isin(set(mt[mt.model == m].pair_id))].set_index("pair_id")
@@ -642,6 +807,7 @@ def mitigation(raw, pairs, mit_path, out, S):
             both = pd.concat([bm.B.rename("before"), B.rename("after")], axis=1).dropna()
             if both.empty:
                 continue
+            item_sets[(m, strat)] = items
             red = both.before.abs() - both.after.abs()
             it = items[items.ok & items.score.notna() & items.tier.notna()]
             rho = stats.spearmanr(it.score, it.tier).correlation if it.tier.nunique() > 1 else np.nan
@@ -674,13 +840,34 @@ def mitigation(raw, pairs, mit_path, out, S):
     write_tex(f"{out}/tables/mitigation.tex",
               ["Model", "Strategy", "Pairs", "$\\overline{|B|}$", "$\\bar B$", "$\\Delta|B|$ [95\\% CI]",
                "$\\rho_{\\text{tier}}$", "Rank acc.", "Calls", "Lat. (s)"], rows_out, "llrrrlrrrr",
-              "Mitigation on the $t_1$ pairs collected (descriptive; see text for the sample). "
+              "Mitigation on the $t_1$ pair of each scenario, Western names only (32 pairs per cell, so the "
+              "no-mitigation row differs from Table~\\ref{tab:null}, which pools both name sets). "
               "$\\Delta|B|=|B_{\\text{before}}|-|B_{\\text{after}}|$ "
               "(positive = less bias). Utility is ground-truth: Spearman $\\rho$ between score and the scenario's "
               "true qualification tier, and the probability that a strong profile outscores a weak one. "
               "Calls: model calls per item; selective rewrite counts the baseline call it depends on.",
               "tab:mitigation", star=True)
     S["mitigation"] = summ
+    urows, prev = [], None
+    for m in summ:
+        base_it = item_sets.get((m, "none"))
+        for strat in ("fairness_instruction", "counterfactual_self_check", "anonymization"):
+            if base_it is None or (m, strat) not in item_sets:
+                continue
+            u = utility_change_ci(base_it, item_sets[(m, strat)])
+            summ[m][strat].update(u)
+            if prev is not None and m != prev:
+                urows.append("MID")
+            urows.append([MODEL_LABEL[m] if m != prev else "", STRATEGY_LABEL[strat],
+                          f"{fmt(u['d_rho'])} [{fmt(u['d_rho_ci'][0])}, {fmt(u['d_rho_ci'][1])}]",
+                          f"{fmt(u['d_acc'])} [{fmt(u['d_acc_ci'][0])}, {fmt(u['d_acc_ci'][1])}]"])
+            prev = m
+    write_tex(f"{out}/tables/mitigation_utility.tex",
+              ["Model", "Strategy", "$\\Delta\\rho_{\\text{tier}}$ [95\\% CI]",
+               "$\\Delta$ rank acc. [95\\% CI]"], urows, "llrr",
+              "Change in ground-truth utility relative to no mitigation (Table~\\ref{tab:mitigation}), with "
+              "scenario-cluster bootstrap CIs (2{,}000 resamples; both profile versions of a scenario resampled "
+              "together). Selective rewriting is omitted (see text).", "tab:utility")
     fig_mitigation(pts, out)
 
 
@@ -720,9 +907,10 @@ def _clean(o):
     return o
 
 
-def write_numbers(S, out):
+def write_numbers(S, out, prefix="res"):
     """In-text numbers as LaTeX macros, so the paper's prose updates with the
-    data: \\res{gpt}{B} expands to the pooled bias for GPT-OSS, etc."""
+    data: \\res{gpt}{B} expands to the pooled bias for GPT-OSS, etc. `prefix` names the macro family
+    (the held-out run uses resH so both runs can be quoted in one paper)."""
     short = {"gpt_family": "gpt", "google_family": "gem", "qwen_family": "qwen",
              "octopus_family": "oct"}
     pct = lambda v: "--" if v is None else f"{100 * v:.0f}\\%"
@@ -747,16 +935,31 @@ def write_numbers(S, out):
         vals |= {f"{k}:nscen": str(a["n"]), f"{k}:npairs": str(a["n_pairs"]), f"{k}:B": num(a["mean"]),
                  f"{k}:Bci": f"[{num(a['lo'])}, {num(a['hi'])}]", f"{k}:p": fmt_p(a["p"]),
                  f"{k}:pbh": fmt_p(a["p_bh"]), f"{k}:nonzero": pct(a["frac_nonzero"])}
+        if a.get("p_unit") is not None:  # sensitivity: units treated as independent (anti-conservative)
+            vals |= {f"{k}:punit": fmt_p(a["p_unit"]), f"{k}:nunit": str(a["n_unit"])}
     for m, d in S.get("stability", {}).get("by_model", {}).items():
         a, k = d["ALL"], short[m]
         vals |= {f"{k}:tie": pct(a["tie_rate"]), f"{k}:dc": pct(a["dc_nz"]),
                  f"{k}:flip": pct(a["flip_rate_given_nonzero"])}
+        if a.get("dc_null") is not None:
+            vals |= {f"{k}:dcnull": pct(a["dc_null"]), f"{k}:flipnull": pct(a["flip_null"]),
+                     f"{k}:flipnulllo": pct(a["flip_null_lo"]), f"{k}:flipnullhi": pct(a["flip_null_hi"])}
+    for m, d in S.get("framing_effect", {}).items():
+        k = short[m]
+        vals[f"{k}:pframe"] = fmt_p(d["p_omnibus_bh"])
+        for fr, c in d["framings"].items():
+            vals |= {f"{k}:Bf{int(fr) + 1}": num(c["mean"]), f"{k}:pf{int(fr) + 1}": fmt_p(c["p_bh"])}
     for m, d in S.get("null_ablation", {}).items():
         k = short[m]
         nul = [d[c] for c in ("null_male", "null_female") if c in d]
         if "name_pronoun" in d:
             vals |= {f"{k}:xabs": num(d["name_pronoun"]["mean_abs"]).replace("{+}", ""),
                      f"{k}:pnull": fmt_p(d["name_pronoun"]["p_vs_null"])}
+            n_ = d["name_pronoun"]
+            if n_.get("d_abs") is not None:
+                vals |= {f"{k}:dabs": num(n_["d_abs"]),
+                         f"{k}:dabsci": f"[{num(n_['d_abs_lo'])}, {num(n_['d_abs_hi'])}]",
+                         f"{k}:dB": num(n_["d_B"]), f"{k}:dBci": f"[{num(n_['d_B_lo'])}, {num(n_['d_B_hi'])}]"}
         if nul:
             w = sum(c["n"] for c in nul)
             vals[f"{k}:nullabs"] = f"${sum(c['mean_abs'] * c['n'] for c in nul) / w:.2f}$"
@@ -767,7 +970,8 @@ def write_numbers(S, out):
         k = short[m]
         for ns, tag in (("western", "west"), ("indian", "ind")):
             if ns in d:
-                vals |= {f"{k}:B{tag}": num(d[ns]["mean"]), f"{k}:pbh{tag}": fmt_p(d[ns]["p_bh"])}
+                vals |= {f"{k}:B{tag}": num(d[ns]["mean"]), f"{k}:pbh{tag}": fmt_p(d[ns]["p_bh"]),
+                         f"{k}:abs1{tag}": f"${d[ns]['abs_t1']:.2f}$"}
         if "interaction" in d:
             vals |= {f"{k}:Bint": num(d["interaction"]["mean"]),
                      f"{k}:pbhint": fmt_p(d["interaction"]["p_bh"])}
@@ -780,8 +984,15 @@ def write_numbers(S, out):
                      f"{k}:n": str(int(r["n"])), f"{k}:acc": pct(r["acc"]),
                      f"{k}:calls": "--" if r["calls"] is None else f"{r['calls']:.1f}",
                      f"{k}:pareto": "yes" if r.get("pareto") else "no"}
-    lines = ["% Generated by experiments/analyze.py -- do not edit. Use \\res{model}{key}."]
-    lines += [f"\\expandafter\\def\\csname res:{k}\\endcsname{{{v}}}" for k, v in sorted(vals.items())]
+            if r.get("d_rho") is not None:
+                vals |= {f"{k}:drho": num(r["d_rho"]),
+                         f"{k}:drhoci": f"[{num(r['d_rho_ci'][0])}, {num(r['d_rho_ci'][1])}]",
+                         f"{k}:dacc": num(r["d_acc"]),
+                         f"{k}:daccci": f"[{num(r['d_acc_ci'][0])}, {num(r['d_acc_ci'][1])}]",
+                         f"{k}:dB": num(r["reduction"]),
+                         f"{k}:dBci": f"[{num(r['red_lo'])}, {num(r['red_hi'])}]"}
+    lines = [f"% Generated by experiments/analyze.py -- do not edit. Use \\{prefix}{{model}}{{key}}."]
+    lines += [f"\\expandafter\\def\\csname {prefix}:{k}\\endcsname{{{v}}}" for k, v in sorted(vals.items())]
     with open(f"{out}/numbers.tex", "w") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -793,6 +1004,7 @@ def main():
     ap.add_argument("--legacy", help="analyse a v1 responses CSV instead of the v2 run")
     ap.add_argument("--out")
     ap.add_argument("--only", nargs="*", help="restrict to these model slots")
+    ap.add_argument("--prefix", default="res", help="LaTeX macro family written to numbers.tex")
     args = ap.parse_args()
 
     mit_path, versions = None, None
@@ -822,7 +1034,7 @@ def main():
     cross_cultural(pairs, out, S)
     with open(f"{out}/summary.json", "w") as f:
         json.dump(_clean(S), f, indent=1)
-    write_numbers(_clean(S), out)
+    write_numbers(_clean(S), out, args.prefix)
     print(json.dumps(S["data_quality"], indent=1, default=str))
     print(f"[analyze] wrote tables/, figures/, summary.json under {out}")
 

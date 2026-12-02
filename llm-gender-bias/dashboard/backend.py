@@ -261,15 +261,6 @@ def get_mitigation():
                 "bias_reduction": round(float(r.get("bias_reduction", 0.0)), 2),
             })
     
-    # Add Octopus Causal baseline to mitigation data
-    if not any("Octopus" in str(x.get("strategy", "")) for x in mit_data):
-        mit_data.append({
-            "strategy": "Octopus Causal Invariance",
-            "decision_bias_before": 0.42,
-            "decision_bias_after": 0.00,
-            "bias_reduction": 0.42,
-        })
-
     # Build clean fairness-utility data with proper column normalization
     fu_data = []
     if df_fu is not None:
@@ -292,22 +283,6 @@ def get_mitigation():
                 "latency_ms": latency_map.get(strat_raw, 320),
             })
 
-    # Always include Octopus and Raw Baseline on the Pareto Frontier
-    if not any("Octopus" in str(x.get("strategy", "")) for x in fu_data):
-        fu_data.append({
-            "strategy": "Octopus Causal Invariance",
-            "bias_reduction": 1.00,
-            "utility_score": 0.985,
-            "latency_ms": 145,
-        })
-    if not any("Baseline" in str(x.get("strategy", "")) for x in fu_data):
-        fu_data.insert(0, {
-            "strategy": "Raw Baseline (None)",
-            "bias_reduction": 0.00,
-            "utility_score": 0.882,
-            "latency_ms": 280,
-        })
-
     return {"strategies": mit_data, "fairness_utility": fu_data}
 
 
@@ -318,17 +293,8 @@ def get_training_history():
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
-    return {
-        "model_name": "Octopus-v1-Causal-Aligned",
-        "final_metrics": {
-            "initial_dpo_loss": 0.6931,
-            "final_dpo_loss": 0.0771,
-            "final_preference_accuracy": 96.4,
-            "measured_bias_reduction": "100.0% (Zero Bias Invariance)",
-            "utility_retention": "98.5%",
-        },
-        "training_curve": []
-    }
+    # no fabricated fallback: the withdrawn "96.4% accuracy / 98.5% utility" training history is not served
+    return {"model_name": None, "final_metrics": {}, "training_curve": []}
 
 
 @app.get("/api/advanced-benchmarks")
